@@ -40,14 +40,17 @@
 
     const health = adapter.healthCheck();
     if (health.ok) {
+      if (attempt > 20) ChatTags.ui.tagMenu.setUnreadable(false); // it showed up late after all
       log(`message list found (${health.messageCount} messages on the page)`);
       return;
     }
-    if (attempt >= 20) {
+    if (attempt === 20) {
       warn("couldn't find Claude's message list on this page, the adapter may need an update");
-      return;
+      ChatTags.ui.tagMenu.setUnreadable(true);
     }
-    waitTimer = setTimeout(() => waitForMessages(chatId, attempt + 1), 500);
+    // Quick checks for the first 10 seconds, then a slow check every 5 seconds
+    // in case the page is just very slow, so the notice can go away by itself.
+    waitTimer = setTimeout(() => waitForMessages(chatId, attempt + 1), attempt < 20 ? 500 : 5000);
   }
 
   // Debug helpers for the console (select the extension's context first).

@@ -10,6 +10,8 @@
   let menu = null;
   let list = null;
   let empty = null;
+  let notice = null; // "update needed" message
+  let warnDot = null; // small amber dot on the button while the notice applies
 
   let chatId = null;
   let chat = null; // this chat's stored data
@@ -41,6 +43,7 @@
   async function setChat(id) {
     ensureElements();
     close();
+    setUnreadable(false);
     chatId = id;
     chat = null;
     render();
@@ -95,7 +98,16 @@
     empty = document.createElement('div');
     empty.className = 'menu-empty';
     empty.textContent = 'Select text in a message to tag it.';
-    menu.append(title, list, empty);
+    notice = document.createElement('div');
+    notice.className = 'menu-notice';
+    notice.textContent =
+      "Chat Tags can't read this page right now. Claude may have changed its layout, so an update is needed. Your saved tags still open.";
+    notice.hidden = true;
+    warnDot = document.createElement('span');
+    warnDot.className = 'warn-dot';
+    warnDot.hidden = true;
+    toggle.appendChild(warnDot);
+    menu.append(title, notice, list, empty);
     const closeOnEscape = (event) => {
       if (event.key === 'Escape' && !menu.hidden) {
         close();
@@ -134,7 +146,7 @@
     countEl.textContent = tags.length ? String(tags.length) : '';
     toggle.classList.toggle('empty', tags.length === 0);
     list.replaceChildren(...tags.map((tag) => (tag.id === editingId ? editRow(tag) : tagRow(tag))));
-    empty.hidden = tags.length > 0;
+    empty.hidden = tags.length > 0 || !notice.hidden; // tagging can't work while the notice shows
     const input = list.querySelector('.rename-input');
     if (input) {
       input.focus();
@@ -250,13 +262,23 @@
 
   async function renameTag(tag, name) {
     if (name === tag.name) return render();
-    const updated = await ChatTags.storage.renameTag(chatId, adapter.id, tag.id, name);
-    if (updated) ChatTags.ui.readerPanel.tagChanged(updated);
+    try {
+      const updated = await ChatTags.storage.renameTag(chatId, adapter.id, tag.id, name);
+      if (updated) ChatTags.ui.readerPanel.tagChanged(updated);
+    } catch (error) {
+      ChatTags.warn('could not rename the tag', error);
+      render(); // show the old name again
+    }
   }
 
   async function deleteTag(tag) {
-    ChatTags.ui.readerPanel.tagDeleted(tag.id);
-    await ChatTags.storage.deleteTag(chatId, adapter.id, tag.id);
+    try {
+      ChatTags.ui.readerPanel.tagDeleted(tag.id);
+      await ChatTags.storage.deleteTag(chatId, adapter.id, tag.id);
+    } catch (error) {
+      ChatTags.warn('could not delete the tag', error);
+      render();
+    }
   }
 
   function onTagClick(tag) {
@@ -270,6 +292,14 @@
     render();
     menu.hidden = false;
     position();
+  }
+
+  // Shown when the page's messages can't be found (see main.js).
+  function setUnreadable(unreadable) {
+    ensureElements();
+    notice.hidden = !unreadable;
+    warnDot.hidden = !unreadable;
+    render();
   }
 
   function close() {
@@ -289,5 +319,5 @@
     }
   }
 
-  ChatTags.ui.tagMenu = { init, setChat };
+  ChatTags.ui.tagMenu = { init, setChat, setUnreadable };
 })();

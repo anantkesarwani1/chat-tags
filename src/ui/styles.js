@@ -12,25 +12,45 @@
       --ct-shadow: 0 6px 24px rgba(0, 0, 0, 0.12), 0 1px 3px rgba(0, 0, 0, 0.08);
       --ct-button-bg: #1f1e1d;
       --ct-button-fg: #ffffff;
-      --ct-pending: rgba(120, 120, 120, 0.22);
+      --ct-pending: rgba(120, 120, 120, 0.28);
       --ct-hover: rgba(31, 30, 29, 0.06);
       --ct-link: #2563eb;
       font: 13px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       color: var(--ct-fg);
     }
-    @media (prefers-color-scheme: dark) {
-      .layer {
-        --ct-bg: #2b2a27;
-        --ct-fg: #f5f4ef;
-        --ct-muted: #a6a39a;
-        --ct-border: rgba(255, 255, 255, 0.14);
-        --ct-shadow: 0 6px 24px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.3);
-        --ct-button-bg: #f5f4ef;
-        --ct-button-fg: #1f1e1d;
-        --ct-pending: rgba(200, 200, 200, 0.2);
-        --ct-hover: rgba(255, 255, 255, 0.08);
-        --ct-link: #8ab4f8;
-      }
+    /* root.js adds "dark" when the page itself looks dark (Claude's own theme). */
+    .layer.dark {
+      /* Measured from Claude's own dark popup ("Reply / Read aloud"): #111111
+         with a #292929 edge, on a #191919 page. */
+      --ct-bg: #111111;
+      --ct-fg: #f5f4ef;
+      --ct-muted: #a6a39a;
+      --ct-border: rgba(255, 255, 255, 0.1);
+      --ct-shadow: 0 6px 24px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.3);
+      --ct-button-bg: #f5f4ef;
+      --ct-button-fg: #1f1e1d;
+      --ct-pending: rgba(200, 200, 200, 0.2);
+      --ct-hover: rgba(255, 255, 255, 0.08);
+      --ct-link: #8ab4f8;
+    }
+    .menu-toggle .warn-dot {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #f59e0b;
+      border: 2px solid var(--ct-button-fg);
+    }
+    .menu-notice {
+      margin: 2px 2px 6px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: rgba(245, 158, 11, 0.14);
+      color: var(--ct-fg);
+      font-size: 12px;
+      line-height: 1.45;
     }
 
     [hidden] { display: none !important; }
@@ -42,17 +62,18 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 5px 10px;
-      border: 0;
-      border-radius: 999px;
-      background: var(--ct-button-bg);
-      color: var(--ct-button-fg);
-      font: 500 12px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      padding: 8px 13px;
+      border: 1px solid var(--ct-border);
+      border-radius: 12px;
+      /* Same look as Claude's own selection popup ("Reply", "Read aloud"). */
+      background: var(--ct-bg);
+      color: var(--ct-fg);
+      font: 14px/1 var(--ct-ui-font, system-ui), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       box-shadow: var(--ct-shadow);
       cursor: pointer;
       animation: ct-pop 120ms ease-out;
     }
-    .add-button:hover { opacity: 0.9; }
+    .add-button:hover { background: linear-gradient(var(--ct-hover), var(--ct-hover)), var(--ct-bg); }
 
     /* Small box where the tag name is typed */
     .name-box {
@@ -296,7 +317,9 @@
     /* The message itself */
     .panel-content {
       position: relative;
-      font: 15px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      /* --ct-message-font is the font Claude uses for this kind of message
+         (set by reader-panel.js), so the copy reads like the chat. */
+      font: 15px/1.65 var(--ct-message-font, system-ui), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       overflow-wrap: break-word;
     }
     .panel-content h1, .panel-content h2, .panel-content h3,

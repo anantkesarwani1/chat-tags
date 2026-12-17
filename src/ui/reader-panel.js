@@ -73,6 +73,11 @@
   // Shows the saved message for `tag` (from the stored `chat` data).
   function open(tag, chat) {
     ensureElements();
+    ChatTags.ui.addTag.reset(); // a leftover "Add tag" button shouldn't float over the panel
+    // Read in the same font Claude uses for this kind of message.
+    const font = adapter && adapter.getMessageFont && adapter.getMessageFont(tag.author);
+    if (font) content.style.setProperty('--ct-message-font', font);
+    else content.style.removeProperty('--ct-message-font');
     currentTagId = tag.id;
     const message = chat && chat.messages[tag.messageKey];
 

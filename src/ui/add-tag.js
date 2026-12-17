@@ -41,8 +41,29 @@
     if (box && !box.hidden) closeNameBox(); // click outside the name box = cancel
   }
 
+  // While scrolling, the button (or name box) moves with the selected text, like
+  // Claude's own popup. It's only hidden while that text is off screen.
   function onScroll() {
-    if (button && !button.hidden) hideButton();
+    if (!pending) return;
+    if (box && !box.hidden) {
+      removeMarks(pendingMarks); // redraw the grey highlight where the text is now
+      pendingMarks = drawMarks(pending.range, 'pending');
+    }
+    for (const element of [button, box]) {
+      if (!element || element.hidden) continue;
+      const end = selectionEnd(pending.range);
+      const offScreen = !end || end.bottom < 0 || end.top > window.innerHeight;
+      element.style.visibility = offScreen ? 'hidden' : '';
+      if (offScreen) continue;
+      const { left, top } = positionNear(pending.range, element.offsetWidth, element.offsetHeight);
+      element.style.left = `${left}px`;
+      element.style.top = `${top}px`;
+    }
+  }
+
+  function selectionEnd(range) {
+    const rects = [...range.getClientRects()].filter((r) => r.width > 0 && r.height > 0);
+    return rects[rects.length - 1] || null;
   }
 
   function checkSelection() {
@@ -108,6 +129,7 @@
   function showButton(range) {
     ensureElements();
     button.hidden = false;
+    button.style.visibility = '';
     const { left, top } = positionNear(range, button.offsetWidth || 80, button.offsetHeight || 24);
     button.style.left = `${left}px`;
     button.style.top = `${top}px`;
@@ -137,6 +159,7 @@
 
     pendingMarks = drawMarks(pending.range, 'pending');
     box.hidden = false;
+    box.style.visibility = '';
     input.value = '';
     const { left, top } = positionNear(pending.range, 220, box.offsetHeight || 64);
     box.style.left = `${left}px`;

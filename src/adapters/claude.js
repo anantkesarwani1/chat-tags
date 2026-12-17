@@ -35,6 +35,8 @@
 
   // All message elements currently on the page. Remember: Claude only keeps
   // ~20 messages near the viewport on the page, so this is never the whole chat.
+  const lastFont = {}; // see getMessageFont
+
   function getMessageElements() {
     const feed = getFeed();
     if (!feed) return [];
@@ -134,6 +136,18 @@
       if (row === 'human') return 'user';
       if (row === 'assistant') return 'assistant';
       return null;
+    },
+
+    // The font Claude currently uses for message text from this author (Claude
+    // shows your messages and its replies in different fonts, and the user can
+    // change them in Claude's settings). Read from a message on the page right
+    // now, so it follows the user's choice. If no such message is loaded, the
+    // last font seen for that author is reused; null if there is none yet.
+    getMessageFont(author) {
+      const message = getMessageElements().find((m) => this.getAuthor(m) === author);
+      const text = message && message.querySelector('p, li');
+      if (text) lastFont[author] = getComputedStyle(text).fontFamily;
+      return lastFont[author] || null;
     },
 
     nonContentSelector: NON_CONTENT_SELECTOR,
