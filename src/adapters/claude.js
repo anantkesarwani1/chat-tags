@@ -138,6 +138,19 @@
 
     nonContentSelector: NON_CONTENT_SELECTOR,
 
+    // Where to put our tag button: just below the right end of the chat's
+    // header bar (title, Share, panel buttons), so it never covers them.
+    // Returns viewport coordinates { top, right }.
+    getMenuAnchor() {
+      const header = document.querySelector('main header, main [role="banner"]');
+      const h = header && header.getBoundingClientRect();
+      if (h && h.width > 0 && h.height > 0) return { top: h.bottom + 8, right: h.right - 12 };
+      const main = document.querySelector('main');
+      const m = main && main.getBoundingClientRect();
+      if (m && m.width > 0) return { top: m.top + 64, right: m.right - 16 };
+      return { top: 64, right: window.innerWidth - 16 };
+    },
+
     // Can we see the message list? Used to show a calm "update needed" notice
     // later if Claude changes its page.
     healthCheck() {
