@@ -126,32 +126,137 @@
     });
   }
 
+  let editingId = null; // tag currently being renamed
+
   function render() {
     if (!toggle) return;
     const tags = sortedTags();
     countEl.textContent = tags.length ? String(tags.length) : '';
     toggle.classList.toggle('empty', tags.length === 0);
-
-    list.replaceChildren(
-      ...tags.map((tag) => {
-        const item = document.createElement('li');
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'menu-item';
-        button.title = tag.name;
-        const dot = document.createElement('span');
-        dot.className = 'dot';
-        dot.style.background = `rgb(${ChatTags.colors.palette[tag.color].rgb})`;
-        const name = document.createElement('span');
-        name.className = 'name';
-        name.textContent = tag.name;
-        button.append(dot, name);
-        button.addEventListener('click', () => onTagClick(tag));
-        item.appendChild(button);
-        return item;
-      })
-    );
+    list.replaceChildren(...tags.map((tag) => (tag.id === editingId ? editRow(tag) : tagRow(tag))));
     empty.hidden = tags.length > 0;
+    const input = list.querySelector('.rename-input');
+    if (input) {
+      input.focus();
+      input.select();
+    }
+  }
+
+  function colorDot(tag) {
+    const dot = document.createElement('span');
+    dot.className = 'dot';
+    dot.style.background = `rgb(${ChatTags.colors.palette[tag.color].rgb})`;
+    return dot;
+  }
+
+  function icon(pathData) {
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS(SVG_NS, 'path');
+    path.setAttribute('d', pathData);
+    svg.appendChild(path);
+    return svg;
+  }
+
+  // A normal row: [dot name] opens the tag; ✎ renames; 🗑 deletes.
+  // The two small buttons show when the row is hovered or focused.
+  function tagRow(tag) {
+    const row = document.createElement('li');
+    row.className = 'menu-row';
+
+    const open = document.createElement('button');
+    open.type = 'button';
+    open.className = 'menu-item';
+    open.title = tag.name;
+    const name = document.createElement('span');
+    name.className = 'name';
+    name.textContent = tag.name;
+    open.append(colorDot(tag), name);
+    open.addEventListener('click', () => onTagClick(tag));
+
+    const rename = document.createElement('button');
+    rename.type = 'button';
+    rename.className = 'row-action';
+    rename.title = 'Rename';
+    rename.setAttribute('aria-label', `Rename ${tag.name}`);
+    rename.appendChild(icon('M4 20h4L19 9l-4-4L4 16z M13.5 6.5l4 4'));
+    rename.addEventListener('click', () => {
+      editingId = tag.id;
+      render();
+    });
+
+    // Delete asks once, in place: the bin turns into a red "Delete" button
+    // for 3 seconds. No pop-up dialog.
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'row-action danger';
+    remove.title = 'Delete';
+    remove.setAttribute('aria-label', `Delete ${tag.name}`);
+    remove.appendChild(icon('M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13'));
+    let armed = null;
+    remove.addEventListener('click', () => {
+      if (!armed) {
+        remove.classList.add('confirm');
+        remove.replaceChildren('Delete');
+        armed = setTimeout(() => {
+          armed = null;
+          remove.classList.remove('confirm');
+          remove.replaceChildren(icon('M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13'));
+        }, 3000);
+        return;
+      }
+      clearTimeout(armed);
+      deleteTag(tag);
+    });
+
+    row.append(open, rename, remove);
+    return row;
+  }
+
+  // A row being renamed: [dot input]. Enter saves, Esc cancels.
+  function editRow(tag) {
+    const row = document.createElement('li');
+    row.className = 'menu-row editing';
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.className = 'rename-input';
+    input.maxLength = 40;
+    input.value = tag.name;
+    input.setAttribute('aria-label', 'New tag name');
+    input.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation(); // cancel the rename only, keep the menu open
+        editingId = null;
+        render();
+      } else if (event.key === 'Enter') {
+        event.preventDefault();
+        const name = input.value.trim();
+        if (!name) return;
+        editingId = null;
+        renameTag(tag, name);
+      }
+    });
+    input.addEventListener('blur', () => {
+      if (editingId === tag.id) {
+        editingId = null;
+        render();
+      }
+    });
+    row.append(colorDot(tag), input);
+    return row;
+  }
+
+  async function renameTag(tag, name) {
+    if (name === tag.name) return render();
+    const updated = await ChatTags.storage.renameTag(chatId, adapter.id, tag.id, name);
+    if (updated) ChatTags.ui.readerPanel.tagChanged(updated);
+  }
+
+  async function deleteTag(tag) {
+    ChatTags.ui.readerPanel.tagDeleted(tag.id);
+    await ChatTags.storage.deleteTag(chatId, adapter.id, tag.id);
   }
 
   function onTagClick(tag) {
@@ -169,6 +274,7 @@
 
   function close() {
     if (menu) menu.hidden = true;
+    editingId = null;
   }
 
   function position() {

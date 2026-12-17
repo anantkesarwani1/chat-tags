@@ -45,5 +45,30 @@
     return { tag, chat };
   }
 
-  ChatTags.storage = { getChat, saveChat, addTag };
+  async function renameTag(chatId, site, tagId, name) {
+    const chat = await getChat(chatId, site);
+    const tag = chat.tags.find((t) => t.id === tagId);
+    if (!tag) return null;
+    tag.name = name;
+    await saveChat(chat);
+    return tag;
+  }
+
+  // Removes a tag, and its saved message copy if no other tag uses it.
+  // A chat left with no tags is removed from storage entirely.
+  async function deleteTag(chatId, site, tagId) {
+    const chat = await getChat(chatId, site);
+    const tag = chat.tags.find((t) => t.id === tagId);
+    if (!tag) return;
+    chat.tags = chat.tags.filter((t) => t.id !== tagId);
+    if (!chat.tags.some((t) => t.messageKey === tag.messageKey)) delete chat.messages[tag.messageKey];
+
+    if (chat.tags.length === 0) {
+      await ChatTags.api.storage.local.remove(keyFor(chatId));
+    } else {
+      await saveChat(chat);
+    }
+  }
+
+  ChatTags.storage = { getChat, saveChat, addTag, renameTag, deleteTag };
 })();

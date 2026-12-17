@@ -6,6 +6,7 @@
   const { log } = ChatTags;
 
   let adapter = null;
+  let currentTagId = null; // the tag whose message is showing
   let panel = null;
   let dot = null;
   let title = null;
@@ -72,6 +73,7 @@
   // Shows the saved message for `tag` (from the stored `chat` data).
   function open(tag, chat) {
     ensureElements();
+    currentTagId = tag.id;
     const message = chat && chat.messages[tag.messageKey];
 
     dot.style.background = `rgb(${ChatTags.colors.palette[tag.color].rgb})`;
@@ -158,5 +160,17 @@
     return !!panel && !panel.hidden;
   }
 
-  ChatTags.ui.readerPanel = { init, open, close, isOpen };
+  // Keep the panel in step with the dropdown's rename and delete.
+  function tagChanged(tag) {
+    if (isOpen() && tag.id === currentTagId) {
+      title.textContent = tag.name;
+      title.title = tag.name;
+    }
+  }
+
+  function tagDeleted(tagId) {
+    if (tagId === currentTagId) close();
+  }
+
+  ChatTags.ui.readerPanel = { init, open, close, isOpen, tagChanged, tagDeleted };
 })();

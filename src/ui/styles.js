@@ -139,11 +139,73 @@
     .menu-title .count::before { content: " · "; }
     .menu-title .count:empty { display: none; }
     .menu-list { list-style: none; margin: 0; padding: 0; }
+    .menu-row {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      padding-right: 3px;
+      border-radius: 6px;
+    }
+    .menu-row:hover, .menu-row:focus-within { background: var(--ct-hover); }
+    .menu-row.editing { gap: 9px; padding: 3px 4px 3px 8px; }
+    .menu-row.editing .dot { flex: none; width: 9px; height: 9px; border-radius: 50%; }
+    .row-action {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      padding: 0;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--ct-muted);
+      cursor: pointer;
+      opacity: 0;
+    }
+    .menu-row:hover .row-action, .menu-row:focus-within .row-action { opacity: 1; }
+    .row-action:hover, .row-action:focus-visible { color: var(--ct-fg); background: var(--ct-hover); outline: none; }
+    .row-action svg {
+      width: 14px;
+      height: 14px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .row-action.danger { color: #ef4444; }
+    .row-action.danger:hover, .row-action.danger:focus-visible {
+      color: #ef4444;
+      background: rgba(239, 68, 68, 0.15);
+    }
+    .row-action.confirm {
+      width: auto;
+      padding: 0 8px;
+      color: #ffffff;
+      background: #dc2626;
+      font: 600 12px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      opacity: 1;
+    }
+    .row-action.confirm:hover { background: #b91c1c; color: #ffffff; }
+    .rename-input {
+      flex: 1;
+      min-width: 0;
+      padding: 4px 6px;
+      border: 1px solid var(--ct-muted);
+      border-radius: 5px;
+      background: var(--ct-bg);
+      color: var(--ct-fg);
+      font: 13px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      outline: none;
+    }
     .menu-item {
       display: flex;
       align-items: center;
       gap: 9px;
-      width: 100%;
+      flex: 1;
+      min-width: 0;
       padding: 7px 8px;
       border: 0;
       border-radius: 6px;
@@ -153,7 +215,7 @@
       text-align: left;
       cursor: pointer;
     }
-    .menu-item:hover, .menu-item:focus-visible { background: var(--ct-hover); outline: none; }
+    .menu-item:focus-visible { outline: none; }
     .menu-item .dot {
       flex: none;
       width: 9px;
