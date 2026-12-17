@@ -6,7 +6,14 @@
 
   window.ChatTags = {
     adapters: {}, // one per supported site, e.g. adapters.claude
+    ui: {},
     state: { chatId: null },
+
+    // The extension API. Firefox provides `browser` (promise-based); Chrome
+    // provides `chrome` (also promise-based in Manifest V3).
+    get api() {
+      return globalThis.browser || globalThis.chrome;
+    },
 
     log(...args) {
       console.log('%c[ChatTags]', 'color:#c96442;font-weight:bold', ...args);

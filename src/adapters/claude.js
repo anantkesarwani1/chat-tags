@@ -5,13 +5,29 @@
 // What we rely on:
 //   - chat URLs look like https://claude.ai/chat/<uuid>
 //   - the message list has role="feed"
-//   - each message is an <article> (or role="article") inside that feed
-// We prefer these accessibility roles over CSS class names because class
-// names change often; roles exist for screen readers and change rarely.
+//   - each message is an <article> inside that feed, with
+//       data-of="<uuid>"                 a stable message id (time-ordered)
+//       data-perf-row="human|assistant"  who wrote it
+//       data-perf-row-streaming="true"   while Claude is still writing it
+// We prefer roles and data attributes over CSS class names, which change often.
 (() => {
   const CHAT_PATH = /^\/chat\/([0-9a-f-]{36})(?:[/?#]|$)/i;
   const FEED_SELECTOR = '[role="feed"]';
   const MESSAGE_SELECTOR = 'article, [role="article"]';
+
+  // Parts of a message that are not its content: Claude's hidden
+  // "You said / Claude responded" headings (marked data-find-omitted), the
+  // copy/edit/retry toolbar, live status text (e.g. the "thinking" summary),
+  // decorative hidden markup (incl. KaTeX's visual math; the MathML part stays)
+  // and timestamps.
+  const NON_CONTENT_SELECTOR = [
+    '[data-find-omitted]',
+    '[aria-label="Message actions"]',
+    '[aria-live]',
+    '[role="status"]',
+    '[aria-hidden="true"]',
+    'time',
+  ].join(', ');
 
   function getFeed() {
     return document.querySelector(FEED_SELECTOR);
@@ -22,16 +38,30 @@
   function getMessageElements() {
     const feed = getFeed();
     if (!feed) return [];
-    // Skip anything nested inside another message (e.g. an <article> that
-    // happens to appear inside message content).
+    // Skip anything nested inside another message.
     return [...feed.querySelectorAll(MESSAGE_SELECTOR)].filter(
       (el) => !el.parentElement.closest(MESSAGE_SELECTOR)
     );
   }
 
-  // --- Debug helpers: describe the page structure so we can
-  // choose stable hooks for tagging. Logs attribute names and short
-  // values only, never message text.
+  // The message element containing `node`, or null if `node` is not inside
+  // a message (sidebar, reply box, header…).
+  function findMessageElement(node) {
+    const feed = getFeed();
+    if (!feed || !node) return null;
+    let el = node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement;
+    let message = el && el.closest(MESSAGE_SELECTOR);
+    if (!message || !feed.contains(message)) return null;
+    // Use the outermost message element.
+    let outer;
+    while ((outer = message.parentElement && message.parentElement.closest(MESSAGE_SELECTOR)) && feed.contains(outer)) {
+      message = outer;
+    }
+    return message;
+  }
+
+  // --- Debug helpers: describe the page structure (attribute names and short
+  // values only, never message text).
 
   function shorten(value, max = 60) {
     return value.length > max ? value.slice(0, max) + '…' : value;
@@ -44,8 +74,6 @@
     return out;
   }
 
-  // Which data-*, id and aria-* attributes appear inside a message, how often,
-  // and one sample value of each. Helps find a stable per-message id.
   function attributesInside(el) {
     const found = {};
     for (const node of el.querySelectorAll('*')) {
@@ -77,7 +105,7 @@
       return url.hostname === 'claude.ai';
     },
 
-    // Returns the chat's id, or null on pages that aren't a saved chat
+    // The chat's id, or null on pages that aren't a saved chat
     // (e.g. /new before the first message is sent, /recents, settings).
     getChatId(url) {
       const match = url.pathname.match(CHAT_PATH);
@@ -85,6 +113,30 @@
     },
 
     getMessageElements,
+    findMessageElement,
+
+    // False while Claude is still writing this reply.
+    isMessageComplete(message) {
+      return (
+        message.getAttribute('data-perf-row-streaming') !== 'true' &&
+        !message.querySelector('[data-is-streaming="true"]')
+      );
+    },
+
+    // Claude's own id for the message (stable; sorts in chat order), or null.
+    getMessageId(message) {
+      return message.getAttribute('data-of') || null;
+    },
+
+    // "user", "assistant" or null.
+    getAuthor(message) {
+      const row = message.getAttribute('data-perf-row');
+      if (row === 'human') return 'user';
+      if (row === 'assistant') return 'assistant';
+      return null;
+    },
+
+    nonContentSelector: NON_CONTENT_SELECTOR,
 
     // Can we see the message list? Used to show a calm "update needed" notice
     // later if Claude changes its page.

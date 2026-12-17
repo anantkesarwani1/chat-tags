@@ -7,6 +7,7 @@
   if (!adapter) return;
 
   log(`loaded (site: ${adapter.id})`);
+  ChatTags.ui.addTag.init(adapter);
 
   let currentChatId; // starts undefined so the first page is always reported
   let waitTimer = null;
@@ -18,6 +19,7 @@
     currentChatId = chatId;
     ChatTags.state.chatId = chatId;
     clearTimeout(waitTimer);
+    ChatTags.ui.addTag.reset();
 
     if (!chatId) {
       log(`not a chat page (${url.pathname})`);
@@ -35,16 +37,19 @@
     const health = adapter.healthCheck();
     if (health.ok) {
       log(`message list found (${health.messageCount} messages on the page)`);
-      log('page structure:\n' + JSON.stringify(adapter.describeStructure(), null, 2));
       return;
     }
     if (attempt >= 20) {
-      warn("couldn't find Claude's message list on this page — the adapter may need an update");
+      warn("couldn't find Claude's message list on this page, the adapter may need an update");
       return;
     }
     waitTimer = setTimeout(() => waitForMessages(chatId, attempt + 1), 500);
   }
 
-  // For debugging from the console (select the "Chat Tags (dev)" context first).
+  // Debug helpers for the console (select the extension's context first).
   ChatTags.debug = () => log('page structure:\n' + JSON.stringify(adapter.describeStructure(), null, 2));
+  ChatTags.debugTags = async () => {
+    if (!ChatTags.state.chatId) return log('not on a chat page');
+    log(JSON.stringify(await ChatTags.storage.getChat(ChatTags.state.chatId, adapter.id), null, 2));
+  };
 })();
