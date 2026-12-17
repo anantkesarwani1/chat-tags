@@ -24,7 +24,7 @@ It follows Claude's light/dark theme and fonts, and never changes Claude's page.
 Everything stays in your browser on your computer. No accounts, no servers, no network
 requests, no analytics. See [PRIVACY.md](PRIVACY.md).
 
-Uninstalling the extension deletes your tags. Export/import is planned.
+Uninstalling the extension deletes your tags.
 
 ## Install
 
@@ -39,14 +39,11 @@ loads the extension from that folder, so don't delete it).
 4. Open or refresh a chat on claude.ai.
 
 ### Firefox
-A Firefox Add-ons listing is planned. Until then, Firefox only allows extensions that
-Mozilla hasn't signed as *temporary* add-ons:
+Firefox loads it as a *temporary* add-on (Firefox 128 or newer):
 1. Open `about:debugging` → **This Firefox** → **Load Temporary Add-on…**
 2. Pick `manifest.json` in the unzipped folder, then refresh claude.ai.
 
-Firefox removes temporary add-ons when it closes, so repeat this after each restart.
-Because of this, Firefox is best for trying it out until the signed version arrives.
-Firefox 128 or newer is needed.
+Firefox removes temporary add-ons when it closes, so repeat these steps after each restart.
 
 ### Updating
 Download the new zip, replace the old folder's contents, then click the reload icon on
