@@ -4,13 +4,13 @@ Chat Tags is built so that your chats never leave your computer.
 
 - **What it stores:** the tags you create (name, colour, the text you selected) and a
   copy of each tagged message, so it can show that message instantly.
-- **Where:** only in Chrome's local extension storage on your computer
-  (`chrome.storage.local`). Nothing is synced or uploaded.
+- **Where:** only in your browser's local extension storage on your computer
+  (`storage.local` in Firefox and Chrome). Nothing is synced or uploaded.
 - **Network:** the extension makes **no network requests**. No servers, no accounts,
   no analytics, no tracking.
 - **Where it runs:** only on `https://claude.ai/*`. It cannot see any other website.
 - **Permissions:** `storage` and `unlimitedStorage` (so saving never stops because of
-  Chrome's default 10 MB limit). Neither gives access to anything outside the extension.
+  the browser's default storage limit). Neither gives access to anything outside the extension.
 - **Deleting your data:** delete tags from the tag menu, or uninstall the extension,
   which removes everything it stored.
 

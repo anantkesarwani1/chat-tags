@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "Chat Tags (dev)",
+  "version": "0.1.0",
+  "description": "Tag any message in a long Claude chat and open it again instantly.",
+  "minimum_chrome_version": "109",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "chat-tags@anantkesarwani1.github.io",
+      "strict_min_version": "128.0"
+    }
+  },
+  "permissions": ["storage", "unlimitedStorage"],
+  "content_scripts": [
+    {
+      "matches": ["https://claude.ai/*"],
+      "js": [
+        "src/namespace.js",
+        "src/adapters/claude.js",
+        "src/core/navigation.js",
+        "src/main.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

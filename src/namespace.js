@@ -1,0 +1,18 @@
+// Shared namespace for all Chat Tags content scripts.
+// Content scripts can't use `import`, so every file attaches its part to
+// window.ChatTags. This file must be listed first in manifest.json.
+(() => {
+  if (window.ChatTags) return; // already set up on this page
+
+  window.ChatTags = {
+    adapters: {}, // one per supported site, e.g. adapters.claude
+    state: { chatId: null },
+
+    log(...args) {
+      console.log('%c[ChatTags]', 'color:#c96442;font-weight:bold', ...args);
+    },
+    warn(...args) {
+      console.warn('[ChatTags]', ...args);
+    },
+  };
+})();
