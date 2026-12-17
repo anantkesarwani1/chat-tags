@@ -1,7 +1,6 @@
 // The tag button (top-right of the chat) and its dropdown list of this chat's
-// tags, in chat order. Clicking a tag will open its saved message.
+// tags, in chat order. Clicking a tag opens its saved message in the reading panel.
 (() => {
-  const { log } = ChatTags;
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const MENU_WIDTH = 260;
 
@@ -157,7 +156,7 @@
 
   function onTagClick(tag) {
     close();
-    log(`"${tag.name}" clicked (opening the saved message comes next)`);
+    ChatTags.ui.readerPanel.open(tag, chat);
   }
 
   // ---------- open, close, position ----------

@@ -14,6 +14,7 @@
       --ct-button-fg: #ffffff;
       --ct-pending: rgba(120, 120, 120, 0.22);
       --ct-hover: rgba(31, 30, 29, 0.06);
+      --ct-link: #2563eb;
       font: 13px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       color: var(--ct-fg);
     }
@@ -28,6 +29,7 @@
         --ct-button-fg: #1f1e1d;
         --ct-pending: rgba(200, 200, 200, 0.2);
         --ct-hover: rgba(255, 255, 255, 0.08);
+        --ct-link: #8ab4f8;
       }
     }
 
@@ -169,6 +171,124 @@
       font-size: 12px;
     }
 
+    /* Reading panel with the saved copy of a message */
+    .panel {
+      position: fixed;
+      z-index: 1; /* below the bookmark button and dropdown, so they stay usable */
+      top: 12px;
+      right: 12px;
+      bottom: 12px;
+      box-sizing: border-box;
+      width: min(560px, calc(100vw - 24px));
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--ct-border);
+      border-radius: 12px;
+      background: var(--ct-bg);
+      box-shadow: var(--ct-shadow);
+      outline: none;
+      animation: ct-slide-in 160ms ease-out;
+    }
+    .panel-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 12px 12px 16px;
+      border-bottom: 1px solid var(--ct-border);
+    }
+    .panel-header .dot {
+      flex: none;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+    .panel-titles { min-width: 0; flex: 1; }
+    .panel-title {
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .panel-subtitle { color: var(--ct-muted); font-size: 11px; }
+    .panel-close {
+      flex: none;
+      width: 28px;
+      height: 28px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--ct-muted);
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .panel-close:hover, .panel-close:focus-visible { background: var(--ct-hover); color: var(--ct-fg); outline: none; }
+    .panel-body {
+      flex: 1;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 4px 22px 28px;
+    }
+    .panel-missing { color: var(--ct-muted); }
+
+    /* The message itself */
+    .panel-content {
+      position: relative;
+      font: 15px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      overflow-wrap: break-word;
+    }
+    .panel-content h1, .panel-content h2, .panel-content h3,
+    .panel-content h4, .panel-content h5, .panel-content h6 {
+      margin: 1.1em 0 0.4em;
+      line-height: 1.3;
+    }
+    .panel-content h1 { font-size: 1.4em; }
+    .panel-content h2 { font-size: 1.25em; }
+    .panel-content h3 { font-size: 1.1em; }
+    .panel-content h4, .panel-content h5, .panel-content h6 { font-size: 1em; }
+    .panel-content p { margin: 0.6em 0; }
+    .panel-content ul, .panel-content ol { margin: 0.5em 0; padding-left: 1.5em; }
+    .panel-content li { margin: 0.2em 0; }
+    .panel-content table {
+      display: block;
+      overflow-x: auto;
+      margin: 0.8em 0;
+      border-collapse: collapse;
+      font-size: 0.92em;
+    }
+    .panel-content th, .panel-content td {
+      padding: 5px 9px;
+      border: 1px solid var(--ct-border);
+      text-align: left;
+      vertical-align: top;
+    }
+    .panel-content th { background: var(--ct-hover); font-weight: 600; }
+    .panel-content pre {
+      overflow-x: auto;
+      margin: 0.8em 0;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--ct-hover);
+      font: 13px/1.5 ui-monospace, "Cascadia Code", Consolas, monospace;
+    }
+    .panel-content code {
+      padding: 1px 4px;
+      border-radius: 4px;
+      background: var(--ct-hover);
+      font: 0.88em ui-monospace, "Cascadia Code", Consolas, monospace;
+    }
+    .panel-content pre code { padding: 0; background: none; font: inherit; }
+    .panel-content blockquote {
+      margin: 0.8em 0;
+      padding-left: 12px;
+      border-left: 3px solid var(--ct-border);
+      color: var(--ct-muted);
+    }
+    .panel-content a[href] { color: var(--ct-link); }
+    .panel-content a:not([href]) { color: inherit; text-decoration: none; }
+    .panel-content hr { border: 0; border-top: 1px solid var(--ct-border); margin: 1.2em 0; }
+    .panel-content math { font-size: 1.05em; }
+
     /* Translucent boxes drawn over the selected text */
     .mark {
       position: fixed;
@@ -176,11 +296,16 @@
       border-radius: 3px;
       pointer-events: none;
     }
+    .mark.in-panel { position: absolute; }
     .mark.pending { background: var(--ct-pending); }
     .mark.flash { animation: ct-fade 2s ease-out forwards; }
 
     @keyframes ct-pop {
       from { opacity: 0; transform: translateY(-3px); }
+      to { opacity: 1; transform: none; }
+    }
+    @keyframes ct-slide-in {
+      from { opacity: 0; transform: translateX(16px); }
       to { opacity: 1; transform: none; }
     }
     @keyframes ct-fade {

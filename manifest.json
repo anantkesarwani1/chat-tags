@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Chat Tags (dev)",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Tag any message in a long Claude chat and open it again instantly.",
   "minimum_chrome_version": "109",
   "browser_specific_settings": {
@@ -26,6 +26,7 @@
         "src/ui/root.js",
         "src/ui/add-tag.js",
         "src/ui/tag-menu.js",
+        "src/ui/reader-panel.js",
         "src/main.js"
       ],
       "run_at": "document_idle"

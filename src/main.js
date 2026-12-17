@@ -9,6 +9,7 @@
   log(`loaded (site: ${adapter.id})`);
   ChatTags.ui.addTag.init(adapter);
   ChatTags.ui.tagMenu.init(adapter);
+  ChatTags.ui.readerPanel.init(adapter);
 
   let currentChatId; // starts undefined so the first page is always reported
   let waitTimer = null;
@@ -22,6 +23,7 @@
     clearTimeout(waitTimer);
     ChatTags.ui.addTag.reset();
     ChatTags.ui.tagMenu.setChat(chatId);
+    ChatTags.ui.readerPanel.close();
 
     if (!chatId) {
       log(`not a chat page (${url.pathname})`);
