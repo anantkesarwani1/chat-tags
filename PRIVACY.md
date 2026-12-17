@@ -1,6 +1,6 @@
-# Privacy
+# Privacy: Chat Tags for Claude
 
-Chat Tags is built so that your chats never leave your computer.
+Chat Tags for Claude is built so that your chats never leave your computer.
 
 - **What it stores:** the tags you create (name, colour, the text you selected) and a
   copy of each tagged message, so it can show that message instantly.
