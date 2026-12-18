@@ -1,0 +1,16 @@
+# Changelog
+
+## Unreleased
+- The tag list shows only the hint when a chat has no tags yet.
+
+## 1.0.0 (2026-12-18)
+First release.
+- Tag any text in a claude.ai message: select it, click **+ Add tag**, type a name, press
+  Enter. Colours are assigned automatically.
+- Bookmark button at the top-right of the chat lists the chat's tags in chat order.
+- Clicking a tag opens a saved copy of the message beside the chat, scrolled to the
+  tagged text, which glows briefly.
+- Rename and delete tags from the list.
+- Follows Claude's light/dark theme and fonts.
+- Everything is stored locally in the browser; no network requests.
+- Works in Firefox (128+) and Chromium browsers (Chrome 109+, Edge, Brave).
