@@ -10,6 +10,7 @@
   let menu = null;
   let list = null;
   let empty = null;
+  let title = null; // "Tags in this chat · N", only shown once there are tags
   let notice = null; // "update needed" message
   let warnDot = null; // small amber dot on the button while the notice applies
 
@@ -88,7 +89,7 @@
     menu = document.createElement('div');
     menu.className = 'menu';
     menu.hidden = true;
-    const title = document.createElement('div');
+    title = document.createElement('div');
     title.className = 'menu-title';
     countEl = document.createElement('span');
     countEl.className = 'count';
@@ -145,6 +146,7 @@
     const tags = sortedTags();
     countEl.textContent = tags.length ? String(tags.length) : '';
     toggle.classList.toggle('empty', tags.length === 0);
+    title.hidden = tags.length === 0; // with no tags, the hint alone says it all
     list.replaceChildren(...tags.map((tag) => (tag.id === editingId ? editRow(tag) : tagRow(tag))));
     empty.hidden = tags.length > 0 || !notice.hidden; // tagging can't work while the notice shows
     const input = list.querySelector('.rename-input');
