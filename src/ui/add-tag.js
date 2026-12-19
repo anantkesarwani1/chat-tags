@@ -209,6 +209,7 @@
         author: item.author,
         snapshot: item.snapshot,
         title: adapter.getChatTitle(),
+        account: adapter.getAccount && adapter.getAccount(new URL(location.href)),
       });
       closeNameBox();
       document.getSelection().removeAllRanges();

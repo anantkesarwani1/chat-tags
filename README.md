@@ -28,11 +28,13 @@ requests, no analytics. See [PRIVACY.md](PRIVACY.md).
 ## All your tags in one place
 
 Click the Chat Tags icon in the browser toolbar (it may be under the puzzle-piece button)
-to see every tag, grouped by chat. Click a tag to open its chat with the saved message,
+to see your tags on the site you're on, grouped by chat. On any other page it shows the tags
+from all three sites. Click a tag to open its chat with the saved message,
 or point at it to rename or delete it.
-- **Export tags** saves the tags from all your chats to a file.
+- **Export tags** saves the tags from all your chats, on every site, to a file.
 - **Import tags** adds the tags from that file. Tags you already have are left as they are.
-- **Delete all tags** removes everything, after asking once.
+- **Delete all … tags** removes the tags of the site you're on, after asking once. The other
+  sites' tags stay.
 
 Uninstalling the extension deletes your tags, so export them first. The file contains
 copies of your tagged messages, so keep it private.

@@ -39,6 +39,8 @@ h1 { margin: 0; font: 600 20px/1.2 Bahnschrift, "Avenir Next", "Century Gothic",
 /* popup.js sets the height so that three chats show at once. */
 #chats { overflow-y: auto; scrollbar-width: thin; scrollbar-color: #6b6963 transparent; }
 #chats.more-below { mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), rgba(0, 0, 0, 0.35)); }
+.site-heading { margin: 10px 2px 6px; color: var(--muted); font-size: 12px; font-weight: 600; }
+.site-heading:first-child { margin-top: 0; }
 .empty { padding: 18px 16px; border-radius: 12px; background: var(--card); color: var(--muted); text-align: center; }
 
 details { margin-bottom: 6px; border-radius: 12px; background: var(--card); overflow: hidden; }

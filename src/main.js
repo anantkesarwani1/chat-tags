@@ -46,7 +46,7 @@
       if (attempt > 20) ChatTags.ui.tagMenu.setUnreadable(false); // it showed up late after all
       log(`message list found (${health.messageCount} messages on the page)`);
       showRequestedTag(chatId);
-      setTimeout(() => rememberTitle(chatId), 2000);
+      setTimeout(() => rememberDetails(chatId), 2000);
       return;
     }
     if (attempt === 20) {
@@ -70,19 +70,29 @@
 
   // The toolbar window asks which chat is open here, so it can reuse this tab.
   ChatTags.api.runtime.onMessage.addListener((message, sender, sendResponse) => {
-    if (message.type === 'which-chat') sendResponse({ site: adapter.id, chatId: currentChatId });
+    if (message.type === 'which-chat') sendResponse({ site: adapter.id, chatId: currentChatId, account: getAccount() });
     if (message.type === 'show-requested-tag') {
       showRequestedTag(currentChatId);
       sendResponse(true);
     }
   });
 
-  // Saves the chat's name for the toolbar window. After a chat switch the tab
-  // can briefly keep the old chat's title, so an unchanged title isn't trusted.
-  function rememberTitle(chatId) {
+  // Which of the user's accounts this page belongs to, on sites where the
+  // address says so (only Gemini).
+  function getAccount() {
+    return adapter.getAccount && adapter.getAccount(new URL(location.href));
+  }
+
+  // Saves the chat's name and account for the toolbar window. After a chat
+  // switch the tab can briefly keep the old chat's title, so an unchanged title
+  // isn't trusted.
+  function rememberDetails(chatId) {
+    if (chatId !== currentChatId) return;
     const title = adapter.getChatTitle();
-    if (chatId !== currentChatId || !title || title === previousTitle) return;
-    ChatTags.storage.setTitle(chatId, adapter.id, title);
+    ChatTags.storage.setDetails(chatId, adapter.id, {
+      title: title === previousTitle ? null : title,
+      account: getAccount(),
+    });
   }
 
   // Debug helpers for the console (select the extension's context first).

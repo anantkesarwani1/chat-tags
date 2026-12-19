@@ -6,7 +6,7 @@
   // An error whose message is safe and useful to show to the user.
   class BackupError extends Error {}
 
-  // Returns { text, tagCount }: the file's contents and how many tags are in it.
+  // Returns { text, tagCount, sites }: the file's contents and what's in it.
   async function exportAll() {
     const chats = await ChatTags.storage.listChats();
     const tagCount = chats.reduce((sum, chat) => sum + chat.tags.length, 0);
@@ -15,7 +15,7 @@
       null,
       2
     );
-    return { text, tagCount };
+    return { text, tagCount, sites: [...new Set(chats.map((chat) => chat.site))] };
   }
 
   // Adds the file's tags to the stored ones. Tags that already exist (same id)
@@ -51,6 +51,7 @@
       }
       if (!added) continue;
       if (!chat.title && incoming.title) chat.title = incoming.title;
+      if (!chat.account && incoming.account) chat.account = incoming.account;
       // Continue the colour cycle after the newest tags.
       chat.nextColor = chat.tags.length % ChatTags.colors.palette.length;
       changes[key] = chat;
@@ -95,7 +96,8 @@
     }
     const tags = raw.tags.map((tag) => cleanTag(tag, messages)).filter(Boolean);
     const title = isText(raw.title) ? raw.title.slice(0, 200) : null;
-    return { chatId: raw.chatId, site: raw.site, title, tags, messages, skipped: raw.tags.length - tags.length };
+    const account = /^\d{1,2}$/.test(raw.account) ? String(raw.account) : null;
+    return { chatId: raw.chatId, site: raw.site, title, account, tags, messages, skipped: raw.tags.length - tags.length };
   }
 
   function cleanTag(tag, messages) {

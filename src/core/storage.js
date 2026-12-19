@@ -22,7 +22,7 @@
 
   // Adds a tag and (if not stored yet) the snapshot of its message.
   // Returns { tag, chat }.
-  async function addTag(chatId, site, { name, quote, messageKey, messageId, author, snapshot, title }) {
+  async function addTag(chatId, site, { name, quote, messageKey, messageId, author, snapshot, title, account }) {
     const chat = await getChat(chatId, site);
     const paletteSize = ChatTags.colors.palette.length;
 
@@ -41,6 +41,7 @@
     // Several tags in one message share one copy of it: the newest.
     chat.messages[messageKey] = snapshot;
     if (title) chat.title = title;
+    if (account) chat.account = account;
 
     await saveChat(chat);
     return { tag, chat };
@@ -79,17 +80,22 @@
       .map(([, chat]) => chat);
   }
 
-  async function deleteAll() {
-    const all = await ChatTags.api.storage.local.get(null);
-    await ChatTags.api.storage.local.remove(Object.keys(all).filter((key) => key.startsWith('chat:')));
+  // Deletes every tag of one site; the other sites' tags stay.
+  async function deleteAll(site) {
+    const chats = (await listChats()).filter((chat) => chat.site === site);
+    await ChatTags.api.storage.local.remove(chats.map((chat) => keyFor(chat.chatId)));
   }
 
-  // Keeps a tagged chat's title up to date (chats can be renamed). Chats
-  // without tags are never stored.
-  async function setTitle(chatId, site, title) {
+  // Keeps a tagged chat's title and account up to date (chats can be renamed,
+  // accounts can get another number). Chats without tags are never stored.
+  async function setDetails(chatId, site, { title, account }) {
     const chat = await getChat(chatId, site);
-    if (!title || !chat.tags.length || chat.title === title) return;
-    chat.title = title;
+    if (!chat.tags.length) return;
+    const newTitle = title || chat.title;
+    const newAccount = account || chat.account;
+    if (chat.title === newTitle && chat.account === newAccount) return;
+    if (newTitle) chat.title = newTitle;
+    if (newAccount) chat.account = newAccount;
     await saveChat(chat);
   }
 
@@ -134,6 +140,6 @@
 
   ChatTags.storage = {
     getChat, saveChat, addTag, renameTag, deleteTag,
-    listChats, deleteAll, setTitle, sortedTags, requestOpen, takeOpenRequest,
+    listChats, deleteAll, setDetails, sortedTags, requestOpen, takeOpenRequest,
   };
 })();

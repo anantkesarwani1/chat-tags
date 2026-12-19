@@ -78,8 +78,16 @@
       return match ? match[1].toLowerCase() : null;
     },
 
-    getChatUrl(chatId) {
-      return `https://gemini.google.com/app/${chatId}`;
+    // With several Google accounts, Gemini puts the account's number in the
+    // address (/u/2/app/… is the third one). Nothing there means the first.
+    getAccount(url) {
+      const match = url.pathname.match(/^\/u\/(\d{1,2})\//);
+      return match ? match[1] : '0';
+    },
+
+    getChatUrl(chatId, account) {
+      const prefix = account && account !== '0' ? `/u/${account}` : '';
+      return `https://gemini.google.com${prefix}/app/${chatId}`;
     },
 
     // The browser tab says "<chat name> - Google Gemini".
