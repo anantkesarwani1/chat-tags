@@ -148,7 +148,7 @@
     // Capture everything now, while the message is surely still on the page.
     try {
       pending.quote = ChatTags.quote.fromRange(pending.range, pending.message);
-      pending.snapshot = ChatTags.snapshot.take(pending.message, adapter.nonContentSelector);
+      pending.snapshot = ChatTags.snapshot.take(pending.message, adapter);
       pending.messageId = adapter.getMessageId(pending.message);
       pending.author = adapter.getAuthor(pending.message);
     } catch (error) {

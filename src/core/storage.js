@@ -102,7 +102,7 @@
       return index < 0 ? 0 : index;
     };
     // Claude's message ids (UUIDv7) start with the time, so they sort in chat
-    // order. ChatGPT's are random: there, messages go in the order they were
+    // order. ChatGPT's and Gemini's are random: there, messages go in the order they were
     // first tagged.
     const idsHaveTime = chat.tags.every((tag) => /^[0-9a-f]{8}-[0-9a-f]{4}-7/i.test(tag.messageId || ''));
     const firstTagged = {};

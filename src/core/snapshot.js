@@ -110,7 +110,7 @@
     return pre;
   }
 
-  function copyChildren(source, target, doc, removeSelector, isLive) {
+  function copyChildren(source, target, doc, removeSelector, live) {
     for (const node of source.childNodes) {
       if (node.nodeType === Node.TEXT_NODE) {
         target.appendChild(doc.createTextNode(node.data));
@@ -119,11 +119,12 @@
       if (node.nodeType !== Node.ELEMENT_NODE) continue;
 
       const name = node.localName.toLowerCase();
-      if (DROP.has(name)) continue;
-      if (name.includes('-')) continue; // custom elements, e.g. other extensions' buttons
       if (removeSelector && node.matches(removeSelector)) continue;
+      // Custom elements ("x-y") are usually other extensions' buttons, but some
+      // sites put content in them. The adapter knows.
+      if ((DROP.has(name) || name.includes('-')) && !(live && live.isContentElement(node))) continue;
 
-      if (isLive && name !== 'pre' && node.namespaceURI !== MATHML_NS && !node.closest('pre') && isUnmarkedCodeBlock(node)) {
+      if (live && name !== 'pre' && node.namespaceURI !== MATHML_NS && !node.closest('pre') && isUnmarkedCodeBlock(node)) {
         target.appendChild(copyCodeBlock(node, doc, removeSelector));
         continue;
       }
@@ -133,26 +134,28 @@
         const copy = isMath ? doc.createElementNS(MATHML_NS, name) : doc.createElement(name);
         copyAttributes(node, copy, name);
         target.appendChild(copy);
-        copyChildren(node, copy, doc, removeSelector, isLive);
+        copyChildren(node, copy, doc, removeSelector, live);
       } else {
-        copyChildren(node, target, doc, removeSelector, isLive); // unwrap
+        copyChildren(node, target, doc, removeSelector, live); // unwrap
       }
     }
   }
 
   // Returns a clean element (in a detached document, so nothing in it can load
   // or run) containing a safe copy of `source`'s content.
-  // `isLive`: source is on the page right now, so its styles can be read.
-  function sanitize(source, removeSelector, isLive = false) {
+  // `live` is given when source is on the page right now, so its styles can be
+  // read: { isContentElement(el) }, see the adapters.
+  function sanitize(source, removeSelector, live = null) {
     const doc = document.implementation.createHTMLDocument('');
     const root = doc.createElement('div');
-    copyChildren(source, root, doc, removeSelector, isLive);
+    copyChildren(source, root, doc, removeSelector, live);
     return root;
   }
 
   // Snapshot of a live message element, ready to store.
-  function take(message, removeSelector) {
-    const clean = sanitize(message, removeSelector, true);
+  function take(message, adapter) {
+    const isContentElement = adapter.isContentElement || (() => false);
+    const clean = sanitize(message, adapter.nonContentSelector, { isContentElement });
     return {
       html: clean.innerHTML,
       text: ChatTags.quote.normalize(clean.textContent),

@@ -5,10 +5,12 @@
   let host = null;
   let layer = null;
   let hostAttributes = {};
+  let getInterfaceFont = () => getComputedStyle(document.body).fontFamily;
 
   // Some sites need a marker on our element to leave our typing alone.
   function init(adapter) {
     hostAttributes = adapter.hostAttributes || {};
+    if (adapter.getInterfaceFont) getInterfaceFont = adapter.getInterfaceFont;
   }
 
   function getLayer() {
@@ -52,7 +54,7 @@
     if (!layer) return;
     layer.classList.toggle('dark', pageLooksDark());
     // Use the page's own interface font for our buttons, so they blend in.
-    if (document.body) layer.style.setProperty('--ct-ui-font', getComputedStyle(document.body).fontFamily);
+    if (document.body) layer.style.setProperty('--ct-ui-font', getInterfaceFont());
   }
 
   function pageLooksDark() {

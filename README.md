@@ -1,6 +1,7 @@
 # Chat Tags
 
-A small browser extension for long chats on [claude.ai](https://claude.ai) and [chatgpt.com](https://chatgpt.com), for
+A small browser extension for long chats on [claude.ai](https://claude.ai),
+[chatgpt.com](https://chatgpt.com) and [gemini.google.com](https://gemini.google.com), for
 **Firefox** and **Chrome**.
 
 Select any text in a message, give it a short name like "Roadmap", press Enter. Later,
@@ -12,7 +13,7 @@ text, with no scrolling back up through hundreds of messages.
 1. **Tag:** select text in any message → click **+ Add tag** → type a name → **Enter**.
    The text flashes in the tag's colour. Colours are picked for you.
 2. **Find:** click the bookmark button at the top-right of the chat. It lists this chat's
-   tags in chat order on Claude, and in the order you tagged them on ChatGPT.
+   tags in chat order on Claude, and in the order you tagged them on ChatGPT and Gemini.
 3. **Read:** click a tag. A saved copy of the message opens beside the chat, scrolled to
    the tagged text, which glows for two seconds. Close with **Esc**, ✕ or a click outside.
 4. **Tidy up:** hover a tag in the list to rename (✎) or delete (🗑) it.
@@ -46,12 +47,12 @@ loads the extension from that folder, so don't delete it).
 1. Open `chrome://extensions` (Edge: `edge://extensions`).
 2. Turn on **Developer mode** (top-right; Edge: left side).
 3. Click **Load unpacked** and select the unzipped folder (the one with `manifest.json`).
-4. Open or refresh a chat on claude.ai or chatgpt.com.
+4. Open or refresh a chat on claude.ai, chatgpt.com or gemini.google.com.
 
 ### Firefox
 Firefox loads it as a *temporary* add-on (Firefox 128 or newer):
 1. Open `about:debugging` → **This Firefox** → **Load Temporary Add-on…**
-2. Pick `manifest.json` in the unzipped folder, then refresh claude.ai or chatgpt.com.
+2. Pick `manifest.json` in the unzipped folder, then refresh the chat.
 
 Firefox removes temporary add-ons when it closes, so repeat these steps after each restart.
 

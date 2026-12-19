@@ -1,7 +1,7 @@
 # Changelog
 
 ## Unreleased
-- Works on chatgpt.com too, so the extension is now called just Chat Tags.
+- Works on chatgpt.com and gemini.google.com too, so the extension is now called just Chat Tags.
 - Code in saved messages has colours, and ChatGPT's code blocks stay code blocks.
 - The toolbar icon shows all your tags, grouped by chat. Click a tag to open its chat,
   or rename and delete tags right there.

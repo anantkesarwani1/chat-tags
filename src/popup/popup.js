@@ -209,7 +209,7 @@
   }
 
   function emptyHint() {
-    return element('p', 'empty', 'Select text in a Claude or ChatGPT message to add your first tag.');
+    return element('p', 'empty', 'Select text in a Claude, ChatGPT or Gemini message to add your first tag.');
   }
 
   // ---------- import ----------

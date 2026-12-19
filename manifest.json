@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Chat Tags",
   "version": "1.0.0",
-  "description": "Tag any message in a long Claude or ChatGPT chat and open it again instantly.",
+  "description": "Tag any message in a long Claude, ChatGPT or Gemini chat and open it again instantly.",
   "minimum_chrome_version": "109",
   "icons": {
     "16": "icons/icon-16.png",
@@ -24,11 +24,12 @@
   "permissions": ["storage", "unlimitedStorage"],
   "content_scripts": [
     {
-      "matches": ["https://claude.ai/*", "https://chatgpt.com/*"],
+      "matches": ["https://claude.ai/*", "https://chatgpt.com/*", "https://gemini.google.com/*"],
       "js": [
         "src/namespace.js",
         "src/adapters/claude.js",
         "src/adapters/chatgpt.js",
+        "src/adapters/gemini.js",
         "src/core/colors.js",
         "src/core/storage.js",
         "src/core/quote.js",
