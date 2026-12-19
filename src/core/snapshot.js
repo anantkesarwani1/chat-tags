@@ -58,7 +58,59 @@
     }
   }
 
-  function copyChildren(source, target, doc, removeSelector) {
+  // ---------- code blocks ----------
+  // Some sites (ChatGPT) build code blocks from plain <div>s, so the copy would
+  // look like ordinary text. What gives them away is how they're shown: a block
+  // in a code font. Only works on the live page, where styles are known.
+
+  const CODE_FONT = /mono|consolas|menlo|courier|source code/i;
+  const isInline = (style) => /^(inline|contents|none)/.test(style.display);
+
+  function isUnmarkedCodeBlock(node) {
+    if (node.querySelector('pre, table') || !node.textContent.trim()) return false;
+    const style = getComputedStyle(node);
+    return !isInline(style) && CODE_FONT.test(style.fontFamily);
+  }
+
+  const BLOCK_TAGS = new Set(['div', 'p', 'li', 'tr']);
+
+  // The text of a code block with its line breaks, whether lines are separated
+  // by "\n", <br> or one element per line.
+  function codeText(root, { skip = () => false, isBlock = (el) => BLOCK_TAGS.has(el.localName) } = {}) {
+    let text = '';
+    const newLine = () => {
+      if (text && !text.endsWith('\n')) text += '\n';
+    };
+    const walk = (node) => {
+      for (const child of node.childNodes) {
+        if (child.nodeType === Node.TEXT_NODE) text += child.data;
+        if (child.nodeType !== Node.ELEMENT_NODE || skip(child)) continue;
+        if (child.localName === 'br') {
+          text += '\n';
+          continue;
+        }
+        const block = isBlock(child);
+        if (block) newLine();
+        walk(child);
+        if (block) newLine();
+      }
+    };
+    walk(root);
+    return text.replace(/\u00a0/g, ' ').replace(/[\u200b\ufeff]/g, '').replace(/^\s*\n|\s+$/g, '');
+  }
+
+  function copyCodeBlock(node, doc, removeSelector) {
+    const code = doc.createElement('code');
+    code.textContent = codeText(node, {
+      skip: (el) => DROP.has(el.localName) || (removeSelector && el.matches(removeSelector)),
+      isBlock: (el) => !isInline(getComputedStyle(el)),
+    });
+    const pre = doc.createElement('pre');
+    pre.appendChild(code);
+    return pre;
+  }
+
+  function copyChildren(source, target, doc, removeSelector, isLive) {
     for (const node of source.childNodes) {
       if (node.nodeType === Node.TEXT_NODE) {
         target.appendChild(doc.createTextNode(node.data));
@@ -71,30 +123,36 @@
       if (name.includes('-')) continue; // custom elements, e.g. other extensions' buttons
       if (removeSelector && node.matches(removeSelector)) continue;
 
+      if (isLive && name !== 'pre' && node.namespaceURI !== MATHML_NS && !node.closest('pre') && isUnmarkedCodeBlock(node)) {
+        target.appendChild(copyCodeBlock(node, doc, removeSelector));
+        continue;
+      }
+
       const isMath = node.namespaceURI === MATHML_NS && MATHML.has(name);
       if (isMath || (node.namespaceURI !== MATHML_NS && KEEP.has(name))) {
         const copy = isMath ? doc.createElementNS(MATHML_NS, name) : doc.createElement(name);
         copyAttributes(node, copy, name);
         target.appendChild(copy);
-        copyChildren(node, copy, doc, removeSelector);
+        copyChildren(node, copy, doc, removeSelector, isLive);
       } else {
-        copyChildren(node, target, doc, removeSelector); // unwrap
+        copyChildren(node, target, doc, removeSelector, isLive); // unwrap
       }
     }
   }
 
   // Returns a clean element (in a detached document, so nothing in it can load
   // or run) containing a safe copy of `source`'s content.
-  function sanitize(source, removeSelector) {
+  // `isLive`: source is on the page right now, so its styles can be read.
+  function sanitize(source, removeSelector, isLive = false) {
     const doc = document.implementation.createHTMLDocument('');
     const root = doc.createElement('div');
-    copyChildren(source, root, doc, removeSelector);
+    copyChildren(source, root, doc, removeSelector, isLive);
     return root;
   }
 
   // Snapshot of a live message element, ready to store.
   function take(message, removeSelector) {
-    const clean = sanitize(message, removeSelector);
+    const clean = sanitize(message, removeSelector, true);
     return {
       html: clean.innerHTML,
       text: ChatTags.quote.normalize(clean.textContent),
@@ -113,5 +171,5 @@
     return (h >>> 0).toString(16);
   }
 
-  ChatTags.snapshot = { take, sanitize, hash };
+  ChatTags.snapshot = { take, sanitize, hash, codeText };
 })();

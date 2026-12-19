@@ -114,6 +114,10 @@
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
     }
+    for (const pre of clean.querySelectorAll('pre')) {
+      const code = pre.querySelector('code') || pre;
+      ChatTags.highlight.apply(code, ChatTags.snapshot.codeText(code));
+    }
     return [...clean.childNodes].map((node) => document.importNode(node, true));
   }
 
@@ -128,7 +132,13 @@
   // translucent boxes over it that fade out after 2 seconds.
   function glow(range, colorIndex) {
     const origin = content.getBoundingClientRect();
-    const rects = [...range.getClientRects()].filter((r) => r.width > 0 && r.height > 0);
+    // Coloured or bold words are reported twice (the element and its text), which
+    // would make their glow darker, so skip a box that sits on an earlier one.
+    const covers = (a, b) =>
+      a.left <= b.left + 1 && a.right >= b.right - 1 && Math.abs((a.top + a.bottom) / 2 - (b.top + b.bottom) / 2) < 3;
+    const rects = [...range.getClientRects()]
+      .filter((r) => r.width > 0 && r.height > 0)
+      .filter((r, i, all) => !all.slice(0, i).some((earlier) => covers(earlier, r)));
     if (!rects.length) return;
 
     const marks = rects.map((rect) => {

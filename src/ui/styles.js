@@ -15,6 +15,12 @@
       --ct-pending: rgba(120, 120, 120, 0.28);
       --ct-hover: rgba(31, 30, 29, 0.06);
       --ct-link: #2563eb;
+      --ct-code-bg: #f4f3ef;
+      --ct-code-comment: #6b6860;
+      --ct-code-string: #1a7f37;
+      --ct-code-keyword: #8250df;
+      --ct-code-number: #b35900;
+      --ct-code-function: #0550ae;
       font: 13px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       color: var(--ct-fg);
     }
@@ -32,6 +38,12 @@
       --ct-pending: rgba(200, 200, 200, 0.2);
       --ct-hover: rgba(255, 255, 255, 0.08);
       --ct-link: #8ab4f8;
+      --ct-code-bg: #242424;
+      --ct-code-comment: #a3a09a;
+      --ct-code-string: #8bd49c;
+      --ct-code-keyword: #c79bf2;
+      --ct-code-number: #f2b27a;
+      --ct-code-function: #8ab4f8;
     }
     .menu-toggle .warn-dot {
       position: absolute;
@@ -351,10 +363,10 @@
     .panel-content pre {
       overflow-x: auto;
       margin: 0.8em 0;
-      padding: 10px 12px;
-      border-radius: 8px;
-      background: var(--ct-hover);
-      font: 13px/1.5 ui-monospace, "Cascadia Code", Consolas, monospace;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--ct-code-bg);
+      font: 13px/1.6 ui-monospace, "Cascadia Code", Consolas, monospace;
     }
     .panel-content code {
       padding: 1px 4px;
@@ -363,6 +375,11 @@
       font: 0.88em ui-monospace, "Cascadia Code", Consolas, monospace;
     }
     .panel-content pre code { padding: 0; background: none; font: inherit; }
+    .code-comment { color: var(--ct-code-comment); }
+    .code-string { color: var(--ct-code-string); }
+    .code-keyword { color: var(--ct-code-keyword); }
+    .code-number { color: var(--ct-code-number); }
+    .code-function { color: var(--ct-code-function); }
     .panel-content blockquote {
       margin: 0.8em 0;
       padding-left: 12px;

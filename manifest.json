@@ -33,6 +33,7 @@
         "src/core/storage.js",
         "src/core/quote.js",
         "src/core/snapshot.js",
+        "src/core/highlight.js",
         "src/core/navigation.js",
         "src/ui/styles.js",
         "src/ui/root.js",

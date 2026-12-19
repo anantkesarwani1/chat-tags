@@ -38,8 +38,8 @@
     };
     chat.nextColor = (chat.nextColor + 1) % paletteSize;
     chat.tags.push(tag);
-    // Several tags in one message share one copy of it.
-    if (!chat.messages[messageKey]) chat.messages[messageKey] = snapshot;
+    // Several tags in one message share one copy of it: the newest.
+    chat.messages[messageKey] = snapshot;
     if (title) chat.title = title;
 
     await saveChat(chat);
