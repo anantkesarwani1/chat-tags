@@ -1,4 +1,13 @@
 // Saving and loading tags. One storage entry per chat, key "chat:<chatId>".
+//
+// {
+//   version: 1, site: 'claude', chatId, nextColor,
+//   title,    the chat's name, may be missing
+//   account,  Gemini only: which Google account, '0' is the first
+//   tags: [{ id, name, color, createdAt, messageKey, messageId, author,
+//            quote: { exact, prefix, suffix, truncated } }],
+//   messages: { [messageKey]: { html, text, savedAt } }   the saved copies
+// }
 (() => {
   const keyFor = (chatId) => `chat:${chatId}`;
 
