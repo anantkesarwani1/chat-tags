@@ -1,11 +1,12 @@
 # Changelog
 
-## Unreleased
-- Works on chatgpt.com and gemini.google.com too, so the extension is now called just Chat Tags.
-- Code in saved messages has colours, and ChatGPT's code blocks stay code blocks.
-- The toolbar icon shows your tags on the site you're on, grouped by chat. Click a tag to open its chat,
-  or rename and delete tags right there.
-- Export all tags to a file, import them again, or delete them all, from the same place.
+## 1.1.0 (2026-12-19)
+- Works on chatgpt.com and gemini.google.com too, so the extension is now called just
+  Chat Tags.
+- The toolbar icon shows your tags on the site you're on, grouped by chat. Click a tag to
+  open its chat, or rename and delete tags right there.
+- Export all tags to a file and import them again, or delete all tags of one site.
+- Code in saved messages has colours.
 - The tag list shows only the hint when a chat has no tags yet.
 
 ## 1.0.0 (2026-12-18)

@@ -24,7 +24,7 @@ body:
     attributes:
       label: Extension version
       description: Shown in about:debugging (Firefox) or chrome://extensions.
-      placeholder: "1.0.0"
+      placeholder: "1.1.0"
   - type: textarea
     id: steps
     attributes:

@@ -60,7 +60,8 @@ Firefox removes temporary add-ons when it closes, so repeat these steps after ea
 
 ### Updating
 Download the new zip, replace the old folder's contents, then click the reload icon on
-the extension (Chrome) or **Reload** in `about:debugging` (Firefox). Your tags are kept.
+the extension (Chrome) or **Reload** in `about:debugging` (Firefox). Your tags are kept. If Firefox doesn't show the
+tag button on a newly supported site, click the Chat Tags icon and then **Allow**.
 
 ## Tips
 - Tags belong to the chat they were made in; the list on the chat page shows only
@@ -79,7 +80,7 @@ did. Please don't paste private chat content.
 Plain JavaScript, no build step, no dependencies. Only the files in `src/adapters/` know how
 each site's page is built: if a site changes its page, its adapter is the file to fix.
 
-Not affiliated with or endorsed by Anthropic.
+Not affiliated with or endorsed by Anthropic, OpenAI or Google.
 
 ## License
 
