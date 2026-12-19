@@ -17,6 +17,10 @@
       "data_collection_permissions": { "required": ["none"] }
     }
   },
+  "action": {
+    "default_title": "Chat Tags for Claude",
+    "default_popup": "src/popup/popup.html"
+  },
   "permissions": ["storage", "unlimitedStorage"],
   "content_scripts": [
     {
@@ -32,6 +36,7 @@
         "src/ui/styles.js",
         "src/ui/root.js",
         "src/ui/add-tag.js",
+        "src/ui/tag-row.js",
         "src/ui/tag-menu.js",
         "src/ui/reader-panel.js",
         "src/main.js"

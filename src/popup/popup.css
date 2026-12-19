@@ -1,0 +1,169 @@
+/* The toolbar window: Claude's warm dark palette with terracotta accents. */
+:root {
+  color-scheme: dark;
+  --bg: #262624;
+  --card: #30302e;
+  --hover: #3a3937;
+  --fg: #faf9f5;
+  --muted: #b0aea5;
+  --border: rgba(250, 249, 245, 0.12);
+  --accent: #d97757;
+  --danger: #f08a80;
+}
+
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+main { box-sizing: border-box; width: 340px; padding: 16px; }
+p { margin: 0; }
+
+header { display: flex; align-items: center; gap: 11px; margin-bottom: 14px; }
+header img { border-radius: 8px; }
+h1 { margin: 0; font: 600 20px/1.2 Bahnschrift, "Avenir Next", "Century Gothic", system-ui, sans-serif; }
+#summary { color: var(--muted); font-size: 12px; }
+
+/* ---------- chats ---------- */
+
+/* popup.js sets the height so that three chats show at once. */
+#chats { overflow-y: auto; scrollbar-width: thin; scrollbar-color: #6b6963 transparent; }
+#chats.more-below { mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), rgba(0, 0, 0, 0.35)); }
+.empty { padding: 18px 16px; border-radius: 12px; background: var(--card); color: var(--muted); text-align: center; }
+
+details { margin-bottom: 6px; border-radius: 12px; background: var(--card); overflow: hidden; }
+details:last-child { margin-bottom: 0; }
+summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 12px;
+  cursor: pointer;
+  list-style: none;
+}
+summary::-webkit-details-marker { display: none; }
+summary:hover { background: var(--hover); }
+summary::before {
+  content: "";
+  flex: none;
+  width: 5px;
+  height: 5px;
+  margin: 0 2px 0 1px;
+  border: solid var(--muted);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(-45deg);
+  transition: transform 120ms;
+}
+details[open] > summary::before { transform: rotate(45deg); }
+.chat-title, .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-title { font-weight: 500; }
+.count { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+
+/* Tag rows: same look as the dropdown on the chat page (src/ui/styles.js) */
+.tags { margin: 0; padding: 0 6px 6px; list-style: none; }
+.menu-row { display: flex; align-items: center; gap: 2px; padding-right: 3px; border-radius: 8px; }
+.menu-row:hover, .menu-row:focus-within { background: var(--hover); }
+.menu-item {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 4px 7px 22px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+.dot { flex: none; width: 8px; height: 8px; border-radius: 50%; }
+.row-action {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  opacity: 0;
+}
+.menu-row:hover .row-action, .menu-row:focus-within .row-action { opacity: 1; }
+.row-action:hover { background: rgba(250, 249, 245, 0.1); color: var(--fg); }
+.row-action svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.row-action.danger, .row-action.danger:hover { color: var(--danger); }
+.row-action.confirm, .row-action.confirm:hover {
+  width: auto;
+  padding: 0 8px;
+  background: #dc2626;
+  color: #ffffff;
+  font: 600 12px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  opacity: 1;
+}
+.menu-row.editing { gap: 9px; padding: 3px 4px 3px 22px; }
+.rename-input {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 6px;
+  border: 1px solid var(--muted);
+  border-radius: 5px;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+}
+
+/* ---------- buttons ---------- */
+
+footer { margin-top: 14px; }
+.buttons { display: flex; gap: 8px; }
+footer button {
+  flex: 1;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+footer button:hover { background: var(--hover); }
+footer button:disabled { opacity: 0.45; cursor: default; background: none; }
+#delete { width: 100%; margin-top: 8px; color: var(--danger); }
+#delete.confirm { border-color: transparent; background: #dc2626; color: #ffffff; font-weight: 600; }
+button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+#status { margin-top: 10px; color: var(--muted); font-size: 12px; }
+
+/* ---------- the import window (import.html) ---------- */
+
+/* Centred, in case the system won't make the window as small as its content. */
+.import-window { display: grid; align-content: center; min-height: 100vh; }
+.import-window main { width: auto; padding: 12px; text-align: center; }
+.import-window p { padding: 4px 0; font-size: 13px; }
+#choose + p { margin-top: 6px; }
+#choose[hidden] + p { margin-top: 0; }
+#choose {
+  width: 100%;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #1f1e1d;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+#choose:hover { background: #e08a6d; }
+#choose:disabled { opacity: 0.45; cursor: default; }
+#choose:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }

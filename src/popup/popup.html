@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chat Tags for Claude</title>
+  <link rel="icon" href="../../icons/icon-32.png">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main>
+    <header>
+      <img src="../../icons/icon-128.png" alt="" width="32" height="32">
+      <div>
+        <h1>Chat Tags</h1>
+        <p id="summary"></p>
+      </div>
+    </header>
+    <div id="chats"></div>
+    <footer>
+      <div class="buttons">
+        <button type="button" id="import">Import tags</button>
+        <button type="button" id="export">Export tags</button>
+      </div>
+      <button type="button" id="delete">Delete all tags</button>
+      <p id="status" role="status" hidden></p>
+    </footer>
+  </main>
+  <script src="../namespace.js"></script>
+  <script src="../adapters/claude.js"></script>
+  <script src="../core/colors.js"></script>
+  <script src="../core/storage.js"></script>
+  <script src="../core/backup.js"></script>
+  <script src="../ui/tag-row.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

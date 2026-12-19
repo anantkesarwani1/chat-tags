@@ -165,17 +165,14 @@
     return !!panel && !panel.hidden;
   }
 
-  // Keep the panel in step with the dropdown's rename and delete.
-  function tagChanged(tag) {
-    if (isOpen() && tag.id === currentTagId) {
-      title.textContent = tag.name;
-      title.title = tag.name;
-    }
+  // Keeps the panel in step when tags are renamed or deleted, here or elsewhere.
+  function sync(chat) {
+    if (!isOpen()) return;
+    const tag = chat && chat.tags.find((t) => t.id === currentTagId);
+    if (!tag) return close();
+    title.textContent = tag.name;
+    title.title = tag.name;
   }
 
-  function tagDeleted(tagId) {
-    if (tagId === currentTagId) close();
-  }
-
-  ChatTags.ui.readerPanel = { init, open, close, isOpen, tagChanged, tagDeleted };
+  ChatTags.ui.readerPanel = { init, open, close, isOpen, sync };
 })();

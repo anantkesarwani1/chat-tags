@@ -22,7 +22,7 @@
 
   // Adds a tag and (if not stored yet) the snapshot of its message.
   // Returns { tag, chat }.
-  async function addTag(chatId, site, { name, quote, messageKey, messageId, author, snapshot }) {
+  async function addTag(chatId, site, { name, quote, messageKey, messageId, author, snapshot, title }) {
     const chat = await getChat(chatId, site);
     const paletteSize = ChatTags.colors.palette.length;
 
@@ -40,6 +40,7 @@
     chat.tags.push(tag);
     // Several tags in one message share one copy of it.
     if (!chat.messages[messageKey]) chat.messages[messageKey] = snapshot;
+    if (title) chat.title = title;
 
     await saveChat(chat);
     return { tag, chat };
@@ -70,5 +71,60 @@
     }
   }
 
-  ChatTags.storage = { getChat, saveChat, addTag, renameTag, deleteTag };
+  // Every chat that has tags, from all sites.
+  async function listChats() {
+    const all = await ChatTags.api.storage.local.get(null);
+    return Object.entries(all)
+      .filter(([key, chat]) => key.startsWith('chat:') && chat && Array.isArray(chat.tags) && chat.tags.length)
+      .map(([, chat]) => chat);
+  }
+
+  async function deleteAll() {
+    const all = await ChatTags.api.storage.local.get(null);
+    await ChatTags.api.storage.local.remove(Object.keys(all).filter((key) => key.startsWith('chat:')));
+  }
+
+  // Keeps a tagged chat's title up to date (chats can be renamed). Chats
+  // without tags are never stored.
+  async function setTitle(chatId, site, title) {
+    const chat = await getChat(chatId, site);
+    if (!title || !chat.tags.length || chat.title === title) return;
+    chat.title = title;
+    await saveChat(chat);
+  }
+
+  // Chat order: message ids sort by creation time. Within one message, tags
+  // follow the position of their text in the message.
+  function sortedTags(chat) {
+    const positionInMessage = (tag) => {
+      const message = chat.messages[tag.messageKey];
+      const index = message ? message.text.indexOf(tag.quote.exact) : -1;
+      return index < 0 ? 0 : index;
+    };
+    return [...chat.tags].sort((a, b) => {
+      if (a.messageId && b.messageId && a.messageId !== b.messageId) {
+        return a.messageId < b.messageId ? -1 : 1;
+      }
+      return positionInMessage(a) - positionInMessage(b) || a.createdAt - b.createdAt;
+    });
+  }
+
+  // The toolbar window leaves a note saying which tag to show, then opens its
+  // chat in a tab. The chat page picks the note up once it has loaded. Notes
+  // older than a minute are ignored, e.g. if the chat no longer exists.
+  async function requestOpen(chatId, tagId) {
+    await ChatTags.api.storage.local.set({ openRequest: { chatId, tagId, at: Date.now() } });
+  }
+
+  async function takeOpenRequest(chatId) {
+    const { openRequest } = await ChatTags.api.storage.local.get('openRequest');
+    if (!openRequest || openRequest.chatId !== chatId) return null;
+    await ChatTags.api.storage.local.remove('openRequest');
+    return Date.now() - openRequest.at < 60000 ? openRequest.tagId : null;
+  }
+
+  ChatTags.storage = {
+    getChat, saveChat, addTag, renameTag, deleteTag,
+    listChats, deleteAll, setTitle, sortedTags, requestOpen, takeOpenRequest,
+  };
 })();

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Import tags</title>
+  <link rel="icon" href="../../icons/icon-32.png">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body class="import-window">
+  <main>
+    <button type="button" id="choose">Choose file</button>
+    <p id="message" role="status" hidden></p>
+    <input type="file" id="file" accept=".json,application/json" aria-label="Chat Tags export file" hidden>
+  </main>
+  <script src="../namespace.js"></script>
+  <script src="../core/colors.js"></script>
+  <script src="../core/storage.js"></script>
+  <script src="../core/backup.js"></script>
+  <script src="import.js"></script>
+</body>
+</html>

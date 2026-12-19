@@ -13,11 +13,13 @@
 
   let currentChatId; // starts undefined so the first page is always reported
   let waitTimer = null;
+  let previousTitle = null; // tab title at the moment of a chat switch
 
   ChatTags.navigation.watch((url) => {
     const chatId = adapter.getChatId(url);
     if (chatId === currentChatId) return; // same chat, e.g. only ?query changed
 
+    previousTitle = currentChatId ? adapter.getChatTitle() : null;
     currentChatId = chatId;
     ChatTags.state.chatId = chatId;
     clearTimeout(waitTimer);
@@ -42,15 +44,44 @@
     if (health.ok) {
       if (attempt > 20) ChatTags.ui.tagMenu.setUnreadable(false); // it showed up late after all
       log(`message list found (${health.messageCount} messages on the page)`);
+      showRequestedTag(chatId);
+      setTimeout(() => rememberTitle(chatId), 2000);
       return;
     }
     if (attempt === 20) {
       warn("couldn't find Claude's message list on this page, the adapter may need an update");
       ChatTags.ui.tagMenu.setUnreadable(true);
+      showRequestedTag(chatId); // saved copies open even when the page can't be read
     }
     // Quick checks for the first 10 seconds, then a slow check every 5 seconds
     // in case the page is just very slow, so the notice can go away by itself.
     waitTimer = setTimeout(() => waitForMessages(chatId, attempt + 1), attempt < 20 ? 500 : 5000);
+  }
+
+  // A tag clicked in the toolbar window opens here, in its own chat.
+  async function showRequestedTag(chatId) {
+    const tagId = await ChatTags.storage.takeOpenRequest(chatId);
+    if (!tagId) return;
+    const chat = await ChatTags.storage.getChat(chatId, adapter.id);
+    const tag = chat.tags.find((t) => t.id === tagId);
+    if (tag && chatId === currentChatId) ChatTags.ui.readerPanel.open(tag, chat);
+  }
+
+  // The toolbar window asks which chat is open here, so it can reuse this tab.
+  ChatTags.api.runtime.onMessage.addListener((message, sender, sendResponse) => {
+    if (message.type === 'which-chat') sendResponse({ site: adapter.id, chatId: currentChatId });
+    if (message.type === 'show-requested-tag') {
+      showRequestedTag(currentChatId);
+      sendResponse(true);
+    }
+  });
+
+  // Saves the chat's name for the toolbar window. After a chat switch the tab
+  // can briefly keep the old chat's title, so an unchanged title isn't trusted.
+  function rememberTitle(chatId) {
+    const title = adapter.getChatTitle();
+    if (chatId !== currentChatId || !title || title === previousTitle) return;
+    ChatTags.storage.setTitle(chatId, adapter.id, title);
   }
 
   // Debug helpers for the console (select the extension's context first).

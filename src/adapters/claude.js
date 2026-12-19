@@ -114,6 +114,17 @@
       return match ? match[1].toLowerCase() : null;
     },
 
+    getChatUrl(chatId) {
+      return `https://claude.ai/chat/${chatId}`;
+    },
+
+    // The chat's name, from the browser tab title ("My chat - Claude").
+    // null while the chat has no name yet.
+    getChatTitle() {
+      const title = document.title.replace(/\s+[-–|\\]\s+Claude$/, '').trim();
+      return title && title !== 'Claude' ? title.slice(0, 200) : null;
+    },
+
     getMessageElements,
     findMessageElement,
 

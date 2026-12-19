@@ -24,7 +24,17 @@ It follows Claude's light/dark theme and fonts, and never changes Claude's page.
 Everything stays in your browser on your computer. No accounts, no servers, no network
 requests, no analytics. See [PRIVACY.md](PRIVACY.md).
 
-Uninstalling the extension deletes your tags.
+## All your tags in one place
+
+Click the Chat Tags icon in the browser toolbar (it may be under the puzzle-piece button)
+to see every tag, grouped by chat. Click a tag to open its chat with the saved message,
+or point at it to rename or delete it.
+- **Export tags** saves the tags from all your chats to a file.
+- **Import tags** adds the tags from that file. Tags you already have are left as they are.
+- **Delete all tags** removes everything, after asking once.
+
+Uninstalling the extension deletes your tags, so export them first. The file contains
+copies of your tagged messages, so keep it private.
 
 ## Install
 
@@ -50,7 +60,8 @@ Download the new zip, replace the old folder's contents, then click the reload i
 the extension (Chrome) or **Reload** in `about:debugging` (Firefox). Your tags are kept.
 
 ## Tips
-- Tags belong to the chat they were made in; the list shows only the current chat's tags.
+- Tags belong to the chat they were made in; the list on the chat page shows only
+  the current chat's tags.
 - Selecting across two messages tags the message where the selection starts.
 - Tag names can be up to 40 characters. Duplicate names are fine.
 - If the bookmark button shows a small amber dot, Claude has changed its page and the

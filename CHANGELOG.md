@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- The toolbar icon shows all your tags, grouped by chat. Click a tag to open its chat,
+  or rename and delete tags right there.
+- Export all tags to a file, import them again, or delete them all, from the same place.
 - The tag list shows only the hint when a chat has no tags yet.
 
 ## 1.0.0 (2026-12-18)

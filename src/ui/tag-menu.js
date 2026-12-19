@@ -21,12 +21,14 @@
   function init(siteAdapter) {
     adapter = siteAdapter;
 
-    // Refresh when tags change: after tagging here, or in another tab.
+    // Refresh when tags change: after tagging here, in another tab,
+    // or in the toolbar window.
     ChatTags.api.storage.onChanged.addListener((changes, area) => {
       if (area !== 'local' || !chatId) return;
       const change = changes[`chat:${chatId}`];
       if (!change) return;
       chat = change.newValue || null;
+      ChatTags.ui.readerPanel.sync(chat);
       render();
     });
 
@@ -122,151 +124,36 @@
 
   // ---------- showing the tags ----------
 
-  // Chat order: Claude's message ids sort by creation time. Within one
-  // message, tags follow the position of their text in the message.
-  function sortedTags() {
-    if (!chat) return [];
-    const positionInMessage = (tag) => {
-      const message = chat.messages[tag.messageKey];
-      const index = message ? message.text.indexOf(tag.quote.exact) : -1;
-      return index < 0 ? 0 : index;
-    };
-    return [...chat.tags].sort((a, b) => {
-      if (a.messageId && b.messageId && a.messageId !== b.messageId) {
-        return a.messageId < b.messageId ? -1 : 1;
-      }
-      return positionInMessage(a) - positionInMessage(b) || a.createdAt - b.createdAt;
-    });
-  }
-
   let editingId = null; // tag currently being renamed
 
   function render() {
     if (!toggle) return;
-    const tags = sortedTags();
+    const tags = chat ? ChatTags.storage.sortedTags(chat) : [];
     countEl.textContent = tags.length ? String(tags.length) : '';
     toggle.classList.toggle('empty', tags.length === 0);
     title.hidden = tags.length === 0; // with no tags, the hint alone says it all
-    list.replaceChildren(...tags.map((tag) => (tag.id === editingId ? editRow(tag) : tagRow(tag))));
+    const rows = ChatTags.ui.tagRow;
+    list.replaceChildren(
+      ...tags.map((tag) =>
+        tag.id === editingId
+          ? rows.editRow(tag, { onRename: renameTag, onCancel: () => setEditing(null) })
+          : rows.tagRow(tag, { onOpen: onTagClick, onEdit: () => setEditing(tag.id), onDelete: deleteTag })
+      )
+    );
     empty.hidden = tags.length > 0 || !notice.hidden; // tagging can't work while the notice shows
-    const input = list.querySelector('.rename-input');
-    if (input) {
-      input.focus();
-      input.select();
-    }
+    rows.focusInput(list);
   }
 
-  function colorDot(tag) {
-    const dot = document.createElement('span');
-    dot.className = 'dot';
-    dot.style.background = `rgb(${ChatTags.colors.palette[tag.color].rgb})`;
-    return dot;
-  }
-
-  function icon(pathData) {
-    const svg = document.createElementNS(SVG_NS, 'svg');
-    svg.setAttribute('viewBox', '0 0 24 24');
-    svg.setAttribute('aria-hidden', 'true');
-    const path = document.createElementNS(SVG_NS, 'path');
-    path.setAttribute('d', pathData);
-    svg.appendChild(path);
-    return svg;
-  }
-
-  // A normal row: [dot name] opens the tag; ✎ renames; 🗑 deletes.
-  // The two small buttons show when the row is hovered or focused.
-  function tagRow(tag) {
-    const row = document.createElement('li');
-    row.className = 'menu-row';
-
-    const open = document.createElement('button');
-    open.type = 'button';
-    open.className = 'menu-item';
-    open.title = tag.name;
-    const name = document.createElement('span');
-    name.className = 'name';
-    name.textContent = tag.name;
-    open.append(colorDot(tag), name);
-    open.addEventListener('click', () => onTagClick(tag));
-
-    const rename = document.createElement('button');
-    rename.type = 'button';
-    rename.className = 'row-action';
-    rename.title = 'Rename';
-    rename.setAttribute('aria-label', `Rename ${tag.name}`);
-    rename.appendChild(icon('M4 20h4L19 9l-4-4L4 16z M13.5 6.5l4 4'));
-    rename.addEventListener('click', () => {
-      editingId = tag.id;
-      render();
-    });
-
-    // Delete asks once, in place: the bin turns into a red "Delete" button
-    // for 3 seconds. No pop-up dialog.
-    const remove = document.createElement('button');
-    remove.type = 'button';
-    remove.className = 'row-action danger';
-    remove.title = 'Delete';
-    remove.setAttribute('aria-label', `Delete ${tag.name}`);
-    remove.appendChild(icon('M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13'));
-    let armed = null;
-    remove.addEventListener('click', () => {
-      if (!armed) {
-        remove.classList.add('confirm');
-        remove.replaceChildren('Delete');
-        armed = setTimeout(() => {
-          armed = null;
-          remove.classList.remove('confirm');
-          remove.replaceChildren(icon('M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13'));
-        }, 3000);
-        return;
-      }
-      clearTimeout(armed);
-      deleteTag(tag);
-    });
-
-    row.append(open, rename, remove);
-    return row;
-  }
-
-  // A row being renamed: [dot input]. Enter saves, Esc cancels.
-  function editRow(tag) {
-    const row = document.createElement('li');
-    row.className = 'menu-row editing';
-    const input = document.createElement('input');
-    input.type = 'text';
-    input.className = 'rename-input';
-    input.maxLength = 40;
-    input.value = tag.name;
-    input.setAttribute('aria-label', 'New tag name');
-    input.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        event.stopPropagation(); // cancel the rename only, keep the menu open
-        editingId = null;
-        render();
-      } else if (event.key === 'Enter') {
-        event.preventDefault();
-        const name = input.value.trim();
-        if (!name) return;
-        editingId = null;
-        renameTag(tag, name);
-      }
-    });
-    input.addEventListener('blur', () => {
-      if (editingId === tag.id) {
-        editingId = null;
-        render();
-      }
-    });
-    row.append(colorDot(tag), input);
-    return row;
+  function setEditing(tagId) {
+    editingId = tagId;
+    render();
   }
 
   async function renameTag(tag, name) {
+    editingId = null;
     if (name === tag.name) return render();
     try {
-      const updated = await ChatTags.storage.renameTag(chatId, adapter.id, tag.id, name);
-      if (updated) ChatTags.ui.readerPanel.tagChanged(updated);
+      await ChatTags.storage.renameTag(chatId, adapter.id, tag.id, name);
     } catch (error) {
       ChatTags.warn('could not rename the tag', error);
       render(); // show the old name again
@@ -275,7 +162,6 @@
 
   async function deleteTag(tag) {
     try {
-      ChatTags.ui.readerPanel.tagDeleted(tag.id);
       await ChatTags.storage.deleteTag(chatId, adapter.id, tag.id);
     } catch (error) {
       ChatTags.warn('could not delete the tag', error);

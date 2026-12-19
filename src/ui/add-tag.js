@@ -208,6 +208,7 @@
         messageId: item.messageId,
         author: item.author,
         snapshot: item.snapshot,
+        title: adapter.getChatTitle(),
       });
       closeNameBox();
       document.getSelection().removeAllRanges();
