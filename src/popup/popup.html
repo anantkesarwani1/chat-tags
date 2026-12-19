@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Chat Tags for Claude</title>
+  <title>Chat Tags</title>
   <link rel="icon" href="../../icons/icon-32.png">
   <link rel="stylesheet" href="popup.css">
 </head>
@@ -16,6 +16,10 @@
         <p id="summary"></p>
       </div>
     </header>
+    <div id="access" hidden>
+      <p id="access-text"></p>
+      <button type="button" id="allow">Allow</button>
+    </div>
     <div id="chats"></div>
     <footer>
       <div class="buttons">
@@ -28,6 +32,7 @@
   </main>
   <script src="../namespace.js"></script>
   <script src="../adapters/claude.js"></script>
+  <script src="../adapters/chatgpt.js"></script>
   <script src="../core/colors.js"></script>
   <script src="../core/storage.js"></script>
   <script src="../core/backup.js"></script>

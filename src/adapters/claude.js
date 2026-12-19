@@ -102,6 +102,7 @@
 
   ChatTags.adapters.claude = {
     id: 'claude',
+    name: 'Claude',
 
     matches(url) {
       return url.hostname === 'claude.ai';

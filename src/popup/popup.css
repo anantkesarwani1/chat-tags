@@ -27,6 +27,13 @@ header img { border-radius: 8px; }
 h1 { margin: 0; font: 600 20px/1.2 Bahnschrift, "Avenir Next", "Century Gothic", system-ui, sans-serif; }
 #summary { color: var(--muted); font-size: 12px; }
 
+/* ---------- site access (Firefox, after an update adds a site) ---------- */
+
+#access { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; padding: 10px 12px; border: 1px solid var(--accent); border-radius: 12px; font-size: 13px; }
+#access p { flex: 1; }
+#allow { padding: 7px 14px; border: 0; border-radius: 8px; background: var(--accent); color: #1f1e1d; font: inherit; font-weight: 600; cursor: pointer; }
+#allow:hover { background: #e08a6d; }
+
 /* ---------- chats ---------- */
 
 /* popup.js sets the height so that three chats show at once. */

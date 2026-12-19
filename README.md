@@ -1,6 +1,6 @@
-# Chat Tags for Claude
+# Chat Tags
 
-A small browser extension for long chats on [claude.ai](https://claude.ai), for
+A small browser extension for long chats on [claude.ai](https://claude.ai) and [chatgpt.com](https://chatgpt.com), for
 **Firefox** and **Chrome**.
 
 Select any text in a message, give it a short name like "Roadmap", press Enter. Later,
@@ -12,12 +12,12 @@ text, with no scrolling back up through hundreds of messages.
 1. **Tag:** select text in any message → click **+ Add tag** → type a name → **Enter**.
    The text flashes in the tag's colour. Colours are picked for you.
 2. **Find:** click the bookmark button at the top-right of the chat. It lists this chat's
-   tags in chat order.
+   tags in chat order on Claude, and in the order you tagged them on ChatGPT.
 3. **Read:** click a tag. A saved copy of the message opens beside the chat, scrolled to
    the tagged text, which glows for two seconds. Close with **Esc**, ✕ or a click outside.
 4. **Tidy up:** hover a tag in the list to rename (✎) or delete (🗑) it.
 
-It follows Claude's light/dark theme and fonts, and never changes Claude's page.
+It follows the site's light/dark theme and fonts, and never changes the page itself.
 
 ## Privacy
 
@@ -38,7 +38,7 @@ copies of your tagged messages, so keep it private.
 
 ## Install
 
-First, download `chat-tags-for-claude-<version>.zip` from the
+First, download the `chat-tags` zip file from the
 [latest release](../../releases/latest) and unzip it to a folder you'll keep (the browser
 loads the extension from that folder, so don't delete it).
 
@@ -46,12 +46,12 @@ loads the extension from that folder, so don't delete it).
 1. Open `chrome://extensions` (Edge: `edge://extensions`).
 2. Turn on **Developer mode** (top-right; Edge: left side).
 3. Click **Load unpacked** and select the unzipped folder (the one with `manifest.json`).
-4. Open or refresh a chat on claude.ai.
+4. Open or refresh a chat on claude.ai or chatgpt.com.
 
 ### Firefox
 Firefox loads it as a *temporary* add-on (Firefox 128 or newer):
 1. Open `about:debugging` → **This Firefox** → **Load Temporary Add-on…**
-2. Pick `manifest.json` in the unzipped folder, then refresh claude.ai.
+2. Pick `manifest.json` in the unzipped folder, then refresh claude.ai or chatgpt.com.
 
 Firefox removes temporary add-ons when it closes, so repeat these steps after each restart.
 
@@ -64,7 +64,7 @@ the extension (Chrome) or **Reload** in `about:debugging` (Firefox). Your tags a
   the current chat's tags.
 - Selecting across two messages tags the message where the selection starts.
 - Tag names can be up to 40 characters. Duplicate names are fine.
-- If the bookmark button shows a small amber dot, Claude has changed its page and the
+- If the bookmark button shows a small amber dot, the site has changed its page and the
   extension needs an update. Your saved tags still open.
 
 ## Problems or ideas?
@@ -73,8 +73,8 @@ did. Please don't paste private chat content.
 
 ## For developers
 
-Plain JavaScript, no build step, no dependencies. Only `src/adapters/claude.js` knows how
-claude.ai's page is built: if Claude changes its page, that is the file to fix.
+Plain JavaScript, no build step, no dependencies. Only the files in `src/adapters/` know how
+each site's page is built: if a site changes its page, its adapter is the file to fix.
 
 Not affiliated with or endorsed by Anthropic.
 

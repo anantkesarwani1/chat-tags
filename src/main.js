@@ -7,6 +7,7 @@
   if (!adapter) return;
 
   log(`loaded (site: ${adapter.id})`);
+  ChatTags.ui.initRoot(adapter); // first: the others add their UI inside it
   ChatTags.ui.addTag.init(adapter);
   ChatTags.ui.tagMenu.init(adapter);
   ChatTags.ui.readerPanel.init(adapter);
@@ -35,7 +36,7 @@
     waitForMessages(chatId);
   });
 
-  // Claude fills in messages a moment after the URL changes, so check a few
+  // The site fills in messages a moment after the URL changes, so check a few
   // times before deciding the page can't be read.
   function waitForMessages(chatId, attempt = 1) {
     if (chatId !== currentChatId) return; // user already switched again
@@ -49,7 +50,7 @@
       return;
     }
     if (attempt === 20) {
-      warn("couldn't find Claude's message list on this page, the adapter may need an update");
+      warn(`couldn't find ${adapter.name}'s messages on this page, the adapter may need an update`);
       ChatTags.ui.tagMenu.setUnreadable(true);
       showRequestedTag(chatId); // saved copies open even when the page can't be read
     }

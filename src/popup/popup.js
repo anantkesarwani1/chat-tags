@@ -18,6 +18,42 @@
   $('chats').addEventListener('scroll', updateFade);
   render();
 
+  // ---------- site access ----------
+  // Firefox asks about all our sites when Chat Tags is installed, but not when
+  // an update adds a new one. Until the user allows it, Chat Tags only starts
+  // there after a click on the toolbar icon. So offer to allow it, once.
+  // (Chrome handles this itself; getBrowserInfo only exists in Firefox.)
+
+  let missingSites = [];
+  checkAccess();
+
+  async function checkAccess() {
+    const { runtime, permissions } = ChatTags.api;
+    if (!runtime.getBrowserInfo) return;
+    const sites = runtime.getManifest().content_scripts.flatMap((script) => script.matches);
+    const allowed = await Promise.all(sites.map((site) => permissions.contains({ origins: [site] })));
+    missingSites = sites.filter((_, i) => !allowed[i]);
+    $('access').hidden = !missingSites.length;
+    $('access-text').textContent = `Show the tag button on ${siteNames(missingSites)} automatically?`;
+  }
+
+  $('allow').addEventListener('click', async () => {
+    const names = siteNames(missingSites);
+    try {
+      // Must come first: Firefox only accepts this directly after the click.
+      const allowed = await ChatTags.api.permissions.request({ origins: missingSites });
+      if (allowed) show(`Done. Refresh ${names} once if it's already open.`);
+      await checkAccess();
+    } catch (error) {
+      ChatTags.warn('could not ask for site access', error);
+      show(`Right-click the Chat Tags icon and choose "Always Allow on ${names}".`);
+    }
+  });
+
+  function siteNames(sites) {
+    return sites.map((site) => new URL(site.replace('*', '')).hostname).join(' and ');
+  }
+
   // ---------- the list ----------
 
   async function render() {
@@ -173,7 +209,7 @@
   }
 
   function emptyHint() {
-    return element('p', 'empty', 'Select text in a Claude message to add your first tag.');
+    return element('p', 'empty', 'Select text in a Claude or ChatGPT message to add your first tag.');
   }
 
   // ---------- import ----------

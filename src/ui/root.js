@@ -4,12 +4,19 @@
 (() => {
   let host = null;
   let layer = null;
+  let hostAttributes = {};
+
+  // Some sites need a marker on our element to leave our typing alone.
+  function init(adapter) {
+    hostAttributes = adapter.hostAttributes || {};
+  }
 
   function getLayer() {
     if (host && host.isConnected) return layer;
 
     host = document.createElement('chat-tags-root');
     host.style.cssText = 'all: initial; position: fixed; top: 0; left: 0; width: 0; height: 0; z-index: 2147483647;';
+    for (const [name, value] of Object.entries(hostAttributes)) host.setAttribute(name, value);
     const shadow = host.attachShadow({ mode: 'closed' });
 
     const style = document.createElement('style');
@@ -21,7 +28,8 @@
     shadow.appendChild(layer);
 
     // Keep our keystrokes to ourselves, so typing a tag name doesn't trigger
-    // Claude's keyboard shortcuts or jump into Claude's reply box.
+    // the site's shortcuts or jump into its reply box. Listeners the site put on
+    // the whole window still run before this, see hostAttributes.
     for (const type of ['keydown', 'keyup', 'keypress', 'input', 'beforeinput', 'paste', 'copy', 'cut']) {
       layer.addEventListener(type, (event) => event.stopPropagation());
     }
@@ -64,6 +72,7 @@
     return !!host && event.composedPath().includes(host);
   }
 
+  ChatTags.ui.initRoot = init;
   ChatTags.ui.getLayer = getLayer;
   ChatTags.ui.isOwnEvent = isOwnEvent;
 })();

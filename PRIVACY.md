@@ -1,6 +1,6 @@
-# Privacy: Chat Tags for Claude
+# Privacy: Chat Tags
 
-Chat Tags for Claude is built so that your chats never leave your computer.
+Chat Tags is built so that your chats never leave your computer.
 
 - **What it stores:** the tags you create (name, colour, the text you selected), the
   titles of the chats they belong to, and a
@@ -9,7 +9,7 @@ Chat Tags for Claude is built so that your chats never leave your computer.
   (`storage.local` in Firefox and Chrome). Nothing is synced or uploaded.
 - **Network:** the extension makes **no network requests**. No servers, no accounts,
   no analytics, no tracking.
-- **Where it runs:** only on `https://claude.ai/*`. It cannot see any other website.
+- **Where it runs:** only on `https://claude.ai/*` and `https://chatgpt.com/*`. It cannot see any other website.
 - **Permissions:** `storage` and `unlimitedStorage` (so saving never stops because of
   the browser's default storage limit). Neither gives access to anything outside the extension.
 - **Export:** only when you click Export tags, your tags and saved messages are written to a

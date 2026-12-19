@@ -104,7 +104,7 @@
     notice = document.createElement('div');
     notice.className = 'menu-notice';
     notice.textContent =
-      "Chat Tags can't read this page right now. Claude may have changed its layout, so an update is needed. Your saved tags still open.";
+      `Chat Tags can't read this page right now. ${adapter.name} may have changed its layout, so an update is needed. Your saved tags still open.`;
     notice.hidden = true;
     warnDot = document.createElement('span');
     warnDot.className = 'warn-dot';

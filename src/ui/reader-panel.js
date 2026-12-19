@@ -74,7 +74,7 @@
   function open(tag, chat) {
     ensureElements();
     ChatTags.ui.addTag.reset(); // a leftover "Add tag" button shouldn't float over the panel
-    // Read in the same font Claude uses for this kind of message.
+    // Read in the same font the site uses for this kind of message.
     const font = adapter && adapter.getMessageFont && adapter.getMessageFont(tag.author);
     if (font) content.style.setProperty('--ct-message-font', font);
     else content.style.removeProperty('--ct-message-font');
@@ -84,7 +84,7 @@
     dot.style.background = `rgb(${ChatTags.colors.palette[tag.color].rgb})`;
     title.textContent = tag.name;
     title.title = tag.name;
-    const who = tag.author === 'user' ? 'Your message' : tag.author === 'assistant' ? "Claude's reply" : 'Message';
+    const who = tag.author === 'user' ? 'Your message' : tag.author === 'assistant' ? `${adapter.name}'s reply` : 'Message';
     subtitle.textContent = `${who} · saved copy`;
 
     content.replaceChildren(...(message ? renderSnapshot(message.html) : [missingNotice()]));

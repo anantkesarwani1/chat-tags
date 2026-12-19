@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Works on chatgpt.com too, so the extension is now called just Chat Tags.
 - The toolbar icon shows all your tags, grouped by chat. Click a tag to open its chat,
   or rename and delete tags right there.
 - Export all tags to a file, import them again, or delete them all, from the same place.

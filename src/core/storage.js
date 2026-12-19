@@ -101,9 +101,18 @@
       const index = message ? message.text.indexOf(tag.quote.exact) : -1;
       return index < 0 ? 0 : index;
     };
+    // Claude's message ids (UUIDv7) start with the time, so they sort in chat
+    // order. ChatGPT's are random: there, messages go in the order they were
+    // first tagged.
+    const idsHaveTime = chat.tags.every((tag) => /^[0-9a-f]{8}-[0-9a-f]{4}-7/i.test(tag.messageId || ''));
+    const firstTagged = {};
+    for (const { messageKey, createdAt } of chat.tags) {
+      firstTagged[messageKey] = Math.min(firstTagged[messageKey] || Infinity, createdAt);
+    }
     return [...chat.tags].sort((a, b) => {
-      if (a.messageId && b.messageId && a.messageId !== b.messageId) {
-        return a.messageId < b.messageId ? -1 : 1;
+      if (a.messageKey !== b.messageKey) {
+        if (idsHaveTime) return a.messageId < b.messageId ? -1 : 1;
+        return firstTagged[a.messageKey] - firstTagged[b.messageKey];
       }
       return positionInMessage(a) - positionInMessage(b) || a.createdAt - b.createdAt;
     });
