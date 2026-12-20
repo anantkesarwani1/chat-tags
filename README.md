@@ -1,8 +1,11 @@
 # Chat Tags
 
-Chat Tags is a browser extension that lets you tag messages in
-[Claude](https://claude.ai), [ChatGPT](https://chatgpt.com) and
-[Gemini](https://gemini.google.com) chats and open them again without scrolling.
+In a long chat in [Claude](https://claude.ai), [ChatGPT](https://chatgpt.com) or
+[Gemini](https://gemini.google.com), the messages you need to refer to again and again can end up
+hundreds of messages back. Going to one again means scrolling and rereading until you spot it.
+
+Chat Tags is a browser extension that lets you tag messages in Claude, ChatGPT and Gemini chats
+and open them again without scrolling.
 
 Select some text, name the tag, press Enter. Clicking the tag later shows a saved copy of
 that message in a panel beside the chat, scrolled to the text you selected.
