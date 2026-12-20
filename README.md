@@ -1,4 +1,4 @@
-# Chat Tags
+# <img src="icons/icon-128.png" alt="" width="36" align="top"> Chat Tags
 
 In a long chat in [Claude](https://claude.ai), [ChatGPT](https://chatgpt.com) or
 [Gemini](https://gemini.google.com), the messages you need to refer to again and again can end up
