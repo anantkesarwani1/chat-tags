@@ -1,87 +1,104 @@
 # Chat Tags
 
-A small browser extension for long chats on [claude.ai](https://claude.ai),
-[chatgpt.com](https://chatgpt.com) and [gemini.google.com](https://gemini.google.com), for
-**Firefox** and **Chrome**.
+Chat Tags is a browser extension that lets you tag messages in
+[Claude](https://claude.ai), [ChatGPT](https://chatgpt.com) and
+[Gemini](https://gemini.google.com) chats and open them again without scrolling.
 
-Select any text in a message, give it a short name like "Roadmap", press Enter. Later,
-click the tag and the whole message opens instantly beside the chat, scrolled to your
-text, with no scrolling back up through hundreds of messages.
+Select some text, name the tag, press Enter. Clicking the tag later shows a saved copy of
+that message in a panel beside the chat, scrolled to the text you selected.
+
+It runs in Firefox (128+) and Chromium browsers (109+). Tags are stored locally and the
+extension makes no network requests.
+
+- [Installation](#installation)
+- [Usage](#usage)
+- [How it works](#how-it-works)
+- [Changelog](CHANGELOG.md)
+- [Privacy](PRIVACY.md)
+
+## Installation
+
+The latest version is [1.1.0](../../releases/tag/v1.1.0).
+
+### Firefox
+
+1. In Firefox, download [chat-tags-1.1.0.xpi](../../releases/download/v1.1.0/chat-tags-1.1.0.xpi).
+2. If Firefox asks whether to allow GitHub to install an add-on, click **Continue to Installation**.
+3. Click **Add** when Firefox asks to add Chat Tags.
+4. Refresh any Claude, ChatGPT or Gemini tabs you already had open.
+
+If the file downloads instead of installing, open `about:addons`, click the gear icon, choose
+**Install Add-on From File…** and select `chat-tags-1.1.0.xpi`.
+
+To keep the Chat Tags icon visible, click the puzzle piece icon in the toolbar, then the gear next
+to Chat Tags, and choose **Pin to Toolbar**.
+
+If the tag button is missing on one of the sites, click the Chat Tags icon and then **Allow**.
+
+### Chrome, Edge and Brave
+
+1. Download [chat-tags-1.1.0.zip](../../releases/download/v1.1.0/chat-tags-1.1.0.zip).
+2. Unzip it. On Windows, right-click the file and choose **Extract All**. On a Mac, double-click it.
+3. Move the unzipped `chat-tags-1.1.0` folder somewhere you'll keep it, such as Documents. The browser runs the
+   extension from this folder, so don't delete it.
+4. Open the extensions page by typing its address in the address bar:
+   - Chrome: `chrome://extensions`
+   - Edge: `edge://extensions`
+   - Brave: `brave://extensions`
+5. Turn on **Developer mode**.
+6. Click **Load unpacked** and select the folder that has `manifest.json` in it.
+7. Refresh any Claude, ChatGPT or Gemini tabs you already had open.
+
+To keep the Chat Tags icon visible, click the puzzle piece icon in the toolbar and then the pin
+(the eye in Edge) next to Chat Tags.
+
+### Updating
+
+Your tags are kept when you update.
+
+- **Firefox:** install the new `.xpi` file the same way. It replaces the old version.
+- **Chrome, Edge and Brave:** download the new `.zip` file, replace everything in your Chat Tags
+  folder with the new files, then click the reload icon on the Chat Tags card on the extensions page.
+
+## Usage
+
+| To | Do this |
+| --- | --- |
+| Tag a message | Select text in it, click **+ Add tag**, type a name, press `Enter` |
+| List the tags in a chat | Click the bookmark button at the top right |
+| Open a tagged message | Click its tag |
+| Close the panel | `Esc`, ✕, or click outside it |
+| Rename or delete a tag | Hover over it in the list |
+
+The toolbar icon lists the tags from all your chats on the current site, or from all three
+sites if you're on any other page. Clicking one opens its chat.
+
+Export and import are there too. The export is a JSON file with your tags and the full text of
+the tagged messages, so be careful where you put it. Importing adds to the tags you already
+have and never overwrites them.
+
+Uninstalling the extension deletes your tags.
 
 ## How it works
 
-1. **Tag:** select text in any message → click **+ Add tag** → type a name → **Enter**.
-   The text flashes in the tag's colour. Colours are picked for you.
-2. **Find:** click the bookmark button at the top-right of the chat. It lists this chat's
-   tags in chat order on Claude, and in the order you tagged them on ChatGPT and Gemini.
-3. **Read:** click a tag. A saved copy of the message opens beside the chat, scrolled to
-   the tagged text, which glows for two seconds. Close with **Esc**, ✕ or a click outside.
-4. **Tidy up:** hover a tag in the list to rename (✎) or delete (🗑) it.
+A long chat usually isn't loaded all at once, so an old message often isn't on the page to
+scroll to. Chat Tags saves a cleaned copy of the message when you tag it and shows that instead.
 
-It follows the site's light/dark theme and fonts, and never changes the page itself.
+It's plain JavaScript with no dependencies and no build step. To work on it, clone the repo and
+load the folder with **Load unpacked** in Chrome, or in Firefox from `about:debugging` →
+**This Firefox** → **Load Temporary Add-on…** (pick `manifest.json`).
 
-## Privacy
+- `src/adapters/` has one file per site, with everything that depends on that site's HTML.
+- `src/core/` handles storage, message copies and finding the tagged text again.
+- `src/ui/` is the interface on the page, inside a shadow root so it doesn't clash with the
+  site's styles.
+- `src/popup/` is the toolbar window.
 
-Everything stays in your browser on your computer. No accounts, no servers, no network
-requests, no analytics. See [PRIVACY.md](PRIVACY.md).
+## Contributing
 
-## All your tags in one place
-
-Click the Chat Tags icon in the browser toolbar (it may be under the puzzle-piece button)
-to see your tags on the site you're on, grouped by chat. On any other page it shows the tags
-from all three sites. Click a tag to open its chat with the saved message,
-or point at it to rename or delete it.
-- **Export tags** saves the tags from all your chats, on every site, to a file.
-- **Import tags** adds the tags from that file. Tags you already have are left as they are.
-- **Delete all … tags** removes the tags of the site you're on, after asking once. The other
-  sites' tags stay.
-
-Uninstalling the extension deletes your tags, so export them first. The file contains
-copies of your tagged messages, so keep it private.
-
-## Install
-
-First, download the `chat-tags` zip file from the
-[latest release](../../releases/latest) and unzip it to a folder you'll keep (the browser
-loads the extension from that folder, so don't delete it).
-
-### Chrome, Edge, Brave and other Chromium browsers (stays installed)
-1. Open `chrome://extensions` (Edge: `edge://extensions`).
-2. Turn on **Developer mode** (top-right; Edge: left side).
-3. Click **Load unpacked** and select the unzipped folder (the one with `manifest.json`).
-4. Open or refresh a chat on claude.ai, chatgpt.com or gemini.google.com.
-
-### Firefox
-Firefox loads it as a *temporary* add-on (Firefox 128 or newer):
-1. Open `about:debugging` → **This Firefox** → **Load Temporary Add-on…**
-2. Pick `manifest.json` in the unzipped folder, then refresh the chat.
-
-Firefox removes temporary add-ons when it closes, so repeat these steps after each restart.
-
-### Updating
-Download the new zip, replace the old folder's contents, then click the reload icon on
-the extension (Chrome) or **Reload** in `about:debugging` (Firefox). Your tags are kept. If Firefox doesn't show the
-tag button on a newly supported site, click the Chat Tags icon and then **Allow**.
-
-## Tips
-- Tags belong to the chat they were made in; the list on the chat page shows only
-  the current chat's tags.
-- Selecting across two messages tags the message where the selection starts.
-- Tag names can be up to 40 characters. Duplicate names are fine.
-- If the bookmark button shows a small amber dot, the site has changed its page and the
-  extension needs an update. Your saved tags still open.
-
-## Problems or ideas?
-Open an [issue](../../issues). If something breaks, mention your browser and what you
-did. Please don't paste private chat content.
-
-## For developers
-
-Plain JavaScript, no build step, no dependencies. Only the files in `src/adapters/` know how
-each site's page is built: if a site changes its page, its adapter is the file to fix.
-
-Not affiliated with or endorsed by Anthropic, OpenAI or Google.
+Bug reports and pull requests are welcome. For bugs, [open an issue](../../issues) with the
+site, your browser and the steps. Please don't paste private chats.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). Not affiliated with Anthropic, OpenAI or Google.

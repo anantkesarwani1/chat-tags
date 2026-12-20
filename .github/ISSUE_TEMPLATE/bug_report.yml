@@ -19,6 +19,17 @@ body:
         - Other
     validations:
       required: true
+  - type: dropdown
+    id: site
+    attributes:
+      label: Site
+      options:
+        - Claude
+        - ChatGPT
+        - Gemini
+        - Toolbar window
+    validations:
+      required: true
   - type: input
     id: version
     attributes:
@@ -45,5 +56,5 @@ body:
     id: console
     attributes:
       label: Console messages (optional)
-      description: On the claude.ai tab press F12 → Console, filter by "ChatTags", and paste anything shown.
+      description: On the chat's tab press F12 → Console, filter by "ChatTags", and paste anything shown.
       render: text
